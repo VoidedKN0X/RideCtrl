@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.garage
 
+import com.vknxworks.ridectrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -103,28 +104,22 @@ fun GarageScreen() {
                     data.dueList(first.id, settings.warnDays, settings.warnKm).firstOrNull { it.state != DueState.UNKNOWN }
                 }
                 val firstKm = remember(data, first.id) { data.currentKm(first.id) }
-                CtrlHeroCard(
-                    label = listOfNotNull(first.make.ifBlank { null }, first.model.ifBlank { null }, first.year?.toString()).joinToString(" ").ifBlank { stringResource(R.string.vehicle) },
-                    meta = first.plate.ifBlank { null },
+                // Pulse: the km left until the next service as one glowing ring, lit for the part of the interval
+                // already ridden. Without a km interval: the odometer, with the ring full.
+                val kmLeft = due?.kmLeft
+                val span = if (due?.nextKm != null && due.lastKm != null) due.nextKm - due.lastKm else null
+                val used = if (span != null && span > 0 && kmLeft != null) ((span - kmLeft) / span).toFloat().coerceIn(0f, 1f) else null
+                val shown = fmt.distance(kmLeft ?: firstKm)
+                PulseRingHero(
+                    value = shown.substringBeforeLast(' '),
+                    unit = shown.substringAfterLast(' ', "").ifBlank { null }?.let { " $it" },
+                    label = if (due != null && kmLeft != null) stringResource(R.string.hero_until, due.item.name) else stringResource(R.string.vehicle_odometer),
+                    fraction = used ?: 1f,
+                    line = used?.let { stringResource(R.string.hero_interval_used, (it * 100).toInt()) }
+                        ?: if (due == null) stringResource(R.string.dash_nothing_due) else stringResource(R.string.dash_next_due, due.item.name),
+                    sub = listOfNotNull(first.name, first.plate.ifBlank { null }).joinToString(", "),
                     onClick = { nav.navigate(VehicleRoute(first.id)) },
-                    modifier = Modifier.padding(horizontal = Gutter, vertical = 8.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(first.name, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(fmt.distance(firstKm), style = CtrlType.Readout)
-                        }
-                        if (first.photo != null) {
-                            Spacer(Modifier.width(12.dp))
-                            PhotoThumb(first.photo, Modifier.size(84.dp))
-                        }
-                    }
-                    Text(
-                        if (due == null) stringResource(R.string.dash_nothing_due)
-                        else stringResource(R.string.dash_next_due, due.item.name),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+                )
             }
             if (vehicles.size > 1) {
                 item(key = "others") {

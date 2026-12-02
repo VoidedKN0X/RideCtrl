@@ -686,4 +686,6 @@
     <string name="pulse_appearance">Weergave</string>
     <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
     <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
+    <string name="hero_until">Tot %1$s</string>
+    <string name="hero_interval_used">%1$d%% van het interval gebruikt</string>
 </resources>

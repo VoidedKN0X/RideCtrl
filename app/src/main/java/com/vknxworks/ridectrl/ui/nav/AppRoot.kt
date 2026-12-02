@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.nav
 
+import com.vknxworks.ridectrl.ui.theme.PulseStatusBar
 import com.vknxworks.ridectrl.ui.theme.pulseGlow
 import com.vknxworks.ridectrl.ui.theme.LocalCtrlColors
 import androidx.compose.animation.AnimatedVisibility
@@ -213,6 +214,7 @@ private fun MainScaffold() {
                     onSelect = ::selectTab,
                 )
             }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }
