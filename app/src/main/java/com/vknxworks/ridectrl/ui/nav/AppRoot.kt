@@ -104,7 +104,7 @@ fun AppRoot() {
     val logs = LocalContext.current.container.logs
     val ready by logs.ready.collectAsStateWithLifecycle()
     val unreadable by logs.unreadable.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground) {
         // The logs load from disk in a moment; screens read them as soon as they open.
         if (ready) {
             if (unreadable) UnreadableLogs() else MainScaffold()
@@ -182,7 +182,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
