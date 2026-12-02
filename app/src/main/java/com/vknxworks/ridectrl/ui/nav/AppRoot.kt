@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.nav
 
+import com.vknxworks.ridectrl.ui.theme.pulseBackground
 import com.vknxworks.ridectrl.ui.theme.PulseStatusBar
 import com.vknxworks.ridectrl.ui.theme.pulseGlow
 import com.vknxworks.ridectrl.ui.theme.LocalCtrlColors
@@ -103,7 +104,7 @@ fun AppRoot() {
     val logs = LocalContext.current.container.logs
     val ready by logs.ready.collectAsStateWithLifecycle()
     val unreadable by logs.unreadable.collectAsStateWithLifecycle()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         // The logs load from disk in a moment; screens read them as soon as they open.
         if (ready) {
             if (unreadable) UnreadableLogs() else MainScaffold()
@@ -181,7 +182,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))
