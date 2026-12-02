@@ -699,4 +699,7 @@
     <string name="auto_backup_problem_logs">Le dernier essai a été ignoré : vos journaux ne peuvent pas être ouverts.</string>
     <string name="auto_backup_problem_password">Le dernier essai a échoué : le mot de passe enregistré n\'a pas pu être lu. Désactivez puis réactivez le chiffrement.</string>
     <string name="auto_backup_problem_write">Le dernier essai a échoué pendant l\'écriture du fichier.</string>
+    <string name="pulse_appearance">Apparence</string>
+    <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
+    <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
 </resources>

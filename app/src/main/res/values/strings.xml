@@ -753,4 +753,7 @@
     <string name="auto_backup_problem_logs">The last try was skipped: your logs can\'t be opened.</string>
     <string name="auto_backup_problem_password">The last try failed: the saved password couldn\'t be read. Turn encryption off and on again.</string>
     <string name="auto_backup_problem_write">The last try failed while writing the file.</string>
+    <string name="pulse_appearance">Appearance</string>
+    <string name="pulse_wallpaper">Colour from wallpaper</string>
+    <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
 </resources>

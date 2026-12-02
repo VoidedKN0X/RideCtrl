@@ -144,7 +144,7 @@ fun VehicleScreen(id: String) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        SectionLabel(stringResource(R.string.vehicle_odometer), color = CtrlColors.OnAccent)
+                        SectionLabel(stringResource(R.string.vehicle_odometer), color = CtrlColors.Text)
                         Text(fmt.distance(data.currentKm(id)), style = CtrlType.Readout, maxLines = 1)
                     }
                     if (v.photo != null) {

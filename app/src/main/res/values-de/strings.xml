@@ -699,4 +699,7 @@
     <string name="auto_backup_problem_logs">Der letzte Versuch wurde übersprungen: Deine Protokolle lassen sich nicht öffnen.</string>
     <string name="auto_backup_problem_password">Der letzte Versuch ist fehlgeschlagen: Das gespeicherte Passwort konnte nicht gelesen werden. Schalte die Verschlüsselung aus und wieder ein.</string>
     <string name="auto_backup_problem_write">Der letzte Versuch ist beim Schreiben der Datei fehlgeschlagen.</string>
+    <string name="pulse_appearance">Darstellung</string>
+    <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
+    <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
 </resources>

@@ -683,4 +683,7 @@
     <string name="auto_backup_problem_logs">De laatste poging werd overgeslagen: je logboeken kunnen niet geopend worden.</string>
     <string name="auto_backup_problem_password">De laatste poging mislukte: het bewaarde wachtwoord kon niet gelezen worden. Zet versleuteling uit en weer aan.</string>
     <string name="auto_backup_problem_write">De laatste poging mislukte bij het schrijven van het bestand.</string>
+    <string name="pulse_appearance">Weergave</string>
+    <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
+    <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
 </resources>
