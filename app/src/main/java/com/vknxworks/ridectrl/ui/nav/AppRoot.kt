@@ -1,4 +1,5 @@
 package com.vknxworks.ridectrl.ui.nav
+import com.vknxworks.ridectrl.ui.theme.islandSource
 
 import com.vknxworks.ridectrl.ui.theme.pulseBackground
 import com.vknxworks.ridectrl.ui.theme.PulseStatusBar
@@ -265,7 +266,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = GarageRoute) {
+    NavHost(navController, startDestination = GarageRoute, modifier = Modifier.islandSource()) {
         composable<GarageRoute> { GarageScreen() }
         composable<ToolsRoute> { ToolsScreen() }
         composable<YouRoute> { YouScreen() }
