@@ -760,4 +760,7 @@
     <string name="island_reduce_transparency_subtitle">Solid panels instead of glass, nothing blurred</string>
     <string name="hero_until">Until %1$s</string>
     <string name="hero_interval_used">%1$d%% of the interval used</string>
+    <!-- Easter eggs -->
+    <string name="egg_10k">🏆 10,000 km club</string>
+    <string name="egg_two_stroke">💨 Two-stroke hero</string>
 </resources>

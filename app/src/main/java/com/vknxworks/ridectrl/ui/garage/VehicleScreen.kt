@@ -146,6 +146,14 @@ fun VehicleScreen(id: String) {
                     Column(Modifier.weight(1f)) {
                         SectionLabel(stringResource(R.string.vehicle_odometer), color = CtrlColors.Text)
                         Text(fmt.distance(data.currentKm(id)), style = CtrlType.Readout, maxLines = 1)
+                        // Easter eggs: a trophy past 10,000 km and a badge for anything two-stroke.
+                        val badges = listOfNotNull(
+                            stringResource(R.string.egg_10k).takeIf { (data.currentKm(id) ?: 0.0).toDouble() >= 10_000.0 },
+                            stringResource(R.string.egg_two_stroke).takeIf { v.engine == EngineType.TWO_STROKE_PREMIX || v.engine == EngineType.TWO_STROKE_INJECTION },
+                        )
+                        if (badges.isNotEmpty()) {
+                            Text(badges.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = CtrlColors.AccentText, maxLines = 2)
+                        }
                     }
                     if (v.photo != null) {
                         Spacer(Modifier.width(12.dp))

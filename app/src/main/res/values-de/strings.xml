@@ -706,4 +706,7 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <string name="hero_until">Bis %1$s</string>
     <string name="hero_interval_used">%1$d %% des Intervalls verbraucht</string>
+    <!-- Easter eggs -->
+    <string name="egg_10k">🏆 10.000-km-Club</string>
+    <string name="egg_two_stroke">💨 Zweitakt-Held</string>
 </resources>

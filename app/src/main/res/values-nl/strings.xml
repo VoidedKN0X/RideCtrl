@@ -690,4 +690,7 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <string name="hero_until">Tot %1$s</string>
     <string name="hero_interval_used">%1$d%% van het interval gebruikt</string>
+    <!-- Easter eggs -->
+    <string name="egg_10k">🏆 10.000 km-club</string>
+    <string name="egg_two_stroke">💨 Tweetaktheld</string>
 </resources>
