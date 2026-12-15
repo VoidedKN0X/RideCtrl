@@ -222,7 +222,7 @@ private fun MainScaffold() {
 }
 
 /**
- * Phones: content runs edge to edge and scrolls under the floating bottom bar (20dp from the sides, 28dp
+ * Phones: content runs edge to edge and scrolls under the floating bottom bar (20dp from the sides, 12dp
  * above the navigation bar). The bar shows on the main tabs; vehicles and other pushed screens get the
  * full height.
  */
@@ -251,7 +251,7 @@ private fun PhoneLayout(
                     Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                        .padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
                 ) {
                     CtrlBottomBar(
                         items = topDestinations.map { it.item() },
