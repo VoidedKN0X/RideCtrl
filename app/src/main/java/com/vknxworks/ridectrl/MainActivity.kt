@@ -20,9 +20,16 @@ import com.vknxworks.ridectrl.ui.nav.AppRoot
 import com.vknxworks.ridectrl.ui.theme.RideCtrlTheme
 
 class MainActivity : ComponentActivity() {
+    private val handledIntents = HandledIntents()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        handledIntents.save(outState)
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handledIntents.taken(intent)
         setIntent(intent)
         handle(intent)
     }
@@ -31,7 +38,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val c = container
-        if (savedInstanceState == null) handle(intent)
+        if (handledIntents.shouldTake(savedInstanceState, intent)) {
+            handledIntents.taken(intent)
+            handle(intent)
+        }
         setContent {
             // Follows the phone's dark theme setting. Status and navigation bars take the background colour,
             // with light icons in dark and dark icons in light.

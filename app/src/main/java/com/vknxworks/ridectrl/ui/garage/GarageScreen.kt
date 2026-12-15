@@ -76,7 +76,6 @@ fun GarageScreen() {
                 Icons.Outlined.TwoWheeler,
                 stringResource(R.string.garage_empty_title),
                 stringResource(R.string.garage_empty_body),
-                modifier = Modifier.padding(bottom = LocalBottomClearance.current),
                 actionLabel = stringResource(R.string.vehicle_add),
                 onAction = { nav.navigate(VehicleEditRoute()) },
             )

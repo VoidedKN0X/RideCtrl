@@ -1,4 +1,5 @@
 package com.vknxworks.ridectrl.ui.settings
+import com.vknxworks.ridectrl.ui.components.NoAutofill
 
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -429,6 +430,7 @@ private fun PasswordDialog(title: String, body: String, confirmTwice: Boolean, o
 
 @Composable
 private fun PasswordField(label: String, value: String, onChange: (String) -> Unit) {
+    NoAutofill() // A backup's password isn't a login to save in a password manager.
     androidx.compose.material3.OutlinedTextField(
         value = value,
         onValueChange = onChange,
