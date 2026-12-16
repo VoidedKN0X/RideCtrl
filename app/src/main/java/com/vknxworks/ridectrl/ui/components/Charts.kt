@@ -1,5 +1,7 @@
 package com.vknxworks.ridectrl.ui.components
 
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -175,7 +177,10 @@ fun BarChart(
             val bh = (v / hi * h).toFloat().coerceAtLeast(if (v > 0) 2.dp.toPx() else 0f)
             val x = slot * i + (slot - barW) / 2
             drawRoundRect(fill, topLeft = Offset(x, topPad + h - bh), size = Size(barW, bh), cornerRadius = CornerRadius(6.dp.toPx()))
-            val lt = measurer.measure(label, labelStyle, maxLines = 1)
+            val lt = measurer.measure(
+                label, labelStyle, overflow = TextOverflow.Ellipsis, maxLines = 1,
+                constraints = Constraints(maxWidth = slot.toInt().coerceAtLeast(0)),
+            )
             drawText(lt, topLeft = Offset(slot * i + (slot - lt.size.width) / 2, size.height - lt.size.height))
             if (bars.size <= 8) {
                 val vt = measurer.measure(labelFor(v), valueStyle, maxLines = 1)

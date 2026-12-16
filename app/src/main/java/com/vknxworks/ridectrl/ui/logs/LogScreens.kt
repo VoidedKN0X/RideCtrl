@@ -640,7 +640,7 @@ fun CostsScreen(vehicleId: String) {
                     CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
                         SectionLabel(stringResource(R.string.costs_by_category))
                         Spacer(Modifier.size(10.dp))
-                        BarChart(byCat.map { (cat, v) -> costLabel(cat).take(5) to v }, labelFor = { fmt.money(it).replace(Regex("[.,]\\d\\d(?=\\D*$)"), "") })
+                        BarChart(byCat.map { (cat, v) -> costLabel(cat) to v }, labelFor = { fmt.money(it).replace(Regex("[.,]\\d\\d(?=\\D*$)"), "") })
                     }
                 }
             }

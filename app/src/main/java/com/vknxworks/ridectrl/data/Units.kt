@@ -4,6 +4,7 @@ import com.vknxworks.ridectrl.data.settings.AppSettings
 import com.vknxworks.ridectrl.data.settings.DistanceUnit
 import com.vknxworks.ridectrl.data.settings.TempUnit
 import com.vknxworks.ridectrl.data.settings.VolumeUnit
+import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -43,18 +44,31 @@ fun today(): String = LocalDate.now().toString()
 
 fun parseDate(s: String?): LocalDate? = s?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
+/**
+ * The phone's currency format for [locale], with the same decimal and grouping marks as its plain numbers.
+ * Android's English (Belgium) data, for one, formats money as "€1,649.80" but numbers as "1.649,8", so a cost
+ * next to a distance would read the other way round.
+ */
+fun moneyFormat(locale: Locale, currency: Currency): NumberFormat {
+    val f = NumberFormat.getCurrencyInstance(locale).apply { this.currency = currency }
+    val plain = (NumberFormat.getNumberInstance(locale) as? DecimalFormat)?.decimalFormatSymbols ?: return f
+    if (f is DecimalFormat) {
+        f.decimalFormatSymbols = f.decimalFormatSymbols.apply {
+            monetaryDecimalSeparator = plain.decimalSeparator
+            decimalSeparator = plain.decimalSeparator
+            groupingSeparator = plain.groupingSeparator
+            monetaryGroupingSeparator = plain.groupingSeparator
+        }
+    }
+    return f
+}
+
 /** Formats numbers, units, money and dates for the user's settings and language. */
 class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefault()) {
     private fun number(v: Double, decimals: Int): String =
         NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = decimals
             minimumFractionDigits = 0
-        }.format(v)
-
-    private fun fixed(v: Double, decimals: Int): String =
-        NumberFormat.getNumberInstance(locale).apply {
-            maximumFractionDigits = decimals
-            minimumFractionDigits = decimals
         }.format(v)
 
     // ----- Distance -----
@@ -121,13 +135,12 @@ class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefa
     // ----- Money -----
     private val currency: Currency = runCatching { Currency.getInstance(settings.currency) }.getOrDefault(Currency.getInstance("EUR"))
     val currencySymbol: String get() = currency.getSymbol(locale)
-    fun money(v: Double?): String = v?.let {
-        NumberFormat.getCurrencyInstance(locale).apply { this.currency = this@Fmt.currency }.format(it)
-    } ?: "–"
-    /** Money per distance unit, e.g. "€0.042 / km". */
+    fun money(v: Double?): String = v?.let { moneyFormat(locale, currency).format(it) } ?: "–"
+    /** Money per distance unit, e.g. "€0.042 / km" (or "0,042 € / km": the symbol where the language puts it). */
     fun moneyPerDistance(perKm: Double?): String = perKm?.let {
         val perUnit = if (settings.distance == DistanceUnit.MI) it * KM_PER_MILE else it
-        "$currencySymbol${fixed(perUnit, 3)} / $distanceUnit"
+        val f = moneyFormat(locale, currency).apply { minimumFractionDigits = 3; maximumFractionDigits = 3 }
+        "${f.format(perUnit)} / $distanceUnit"
     } ?: "–"
     fun moneyInput(v: Double?): String = v?.let { plain(it, 2) } ?: ""
 

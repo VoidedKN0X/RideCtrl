@@ -4,6 +4,15 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.14.3 (2026-12-16)
+
+Checked on a phone (Oppo, Android 17, English (Belgium)) with a debug build and a made-up garage of three vehicles and two years of logs: Garage, a vehicle's page, Costs, Fuel log, Fuel economy, Tools, You and Settings in dark and light, in Dutch, French and German, with large text and a larger display size, in landscape; adding a vehicle; Back tapped twice quickly; reopening after Android closed the app in the background; scrolling (no janky frames to speak of); turning reminders on (the daily check is scheduled); nothing running while the app is in the background.
+
+### Fixed
+- **Money in English (Belgium) and similar languages** was written the other way round from the numbers next to it ("€649.80" beside "3,09 L/100 km"): costs now use the same decimal comma and thousands point as everything else.
+- **Cost per km** put the € sign in front in every language; it now goes where the language puts it ("0,160 € / km" in German and French).
+- **Bar chart labels** were cut off mid-word ("Daily Vesp", "Docum"); a name that doesn't fit now ends in "…".
+
 ## v0.14.2 (2026-12-15)
 
 Checked on a phone with a debug build before this release was published: Back, the bottom bar, landscape, large text, Dutch and the empty garage. The fixes for opening the app from a notification or shortcut after Android closed it and for password managers are checked in code and unit tests only, as is the settings switch change.

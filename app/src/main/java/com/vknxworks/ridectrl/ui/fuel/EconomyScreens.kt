@@ -117,7 +117,7 @@ fun EconomyScreen() {
                         SectionLabel(stringResource(R.string.economy_compare, fmt.consumptionUnit))
                         Spacer(Modifier.size(10.dp))
                         BarChart(
-                            rows.map { r -> r.vehicle.name.take(10) to (r.average?.let { fmt.consumptionValue(it) } ?: 0.0) },
+                            rows.map { r -> r.vehicle.name to (r.average?.let { fmt.consumptionValue(it) } ?: 0.0) },
                             labelFor = { fmt.num(it, 1) },
                         )
                     }
