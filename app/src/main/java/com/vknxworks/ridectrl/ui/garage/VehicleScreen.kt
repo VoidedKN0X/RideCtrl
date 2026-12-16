@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.ridectrl.R
 import com.vknxworks.ridectrl.container
@@ -145,14 +146,14 @@ fun VehicleScreen(id: String) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         SectionLabel(stringResource(R.string.vehicle_odometer), color = CtrlColors.Text)
-                        Text(fmt.distance(data.currentKm(id)), style = CtrlType.Readout, maxLines = 1)
+                        Text(fmt.distance(data.currentKm(id)), style = CtrlType.Readout, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = CtrlType.Readout.fontSize * 0.6f, maxFontSize = CtrlType.Readout.fontSize, stepSize = 1.sp))
                         // Easter eggs: a trophy past 10,000 km and a badge for anything two-stroke.
                         val badges = listOfNotNull(
                             stringResource(R.string.egg_10k).takeIf { (data.currentKm(id) ?: 0.0).toDouble() >= 10_000.0 },
                             stringResource(R.string.egg_two_stroke).takeIf { v.engine == EngineType.TWO_STROKE_PREMIX || v.engine == EngineType.TWO_STROKE_INJECTION },
                         )
                         if (badges.isNotEmpty()) {
-                            Text(badges.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = CtrlColors.AccentText, maxLines = 2)
+                            Text(badges.joinToString("  ·  "), style = MaterialTheme.typography.labelMedium, color = CtrlColors.AccentText, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (v.photo != null) {
@@ -307,6 +308,6 @@ private fun QuickAdd(icon: ImageVector, label: String, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) { Icon(icon, null, Modifier.size(24.dp), tint = CtrlColors.Text) }
         Spacer(Modifier.size(6.dp))
-        Text(label, style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 1)
+        Text(label, style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.ridectrl.R
@@ -231,7 +232,7 @@ fun ModsScreen(vehicleId: String) {
                         SectionLabel(listOfNotNull(fmt.date(m.date), m.odometer?.let { fmt.distance(it) }).joinToString(" · "))
                         Spacer(Modifier.size(6.dp))
                         Text(m.title, style = MaterialTheme.typography.titleMedium)
-                        if (m.description.isNotBlank()) Text(m.description, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+                        if (m.description.isNotBlank()) Text(m.description, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         val cost = (m.cost ?: 0.0) + data.partsCost(m.parts)
                         if (cost > 0) Text(fmt.money(cost), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted)
                         val photos = m.beforePhotos + m.afterPhotos

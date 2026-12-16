@@ -36,6 +36,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -154,7 +155,7 @@ fun PremixScreen(vehicleId: String?) {
                 Text(
                     if (reverse) "$result ${fmt.volumeUnit}" else stringResource(R.string.premix_ml, result),
                     style = CtrlType.Hero.copy(fontSize = 72.sp),
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 43.sp, maxFontSize = 72.sp, stepSize = 1.sp),
                 )
                 if (oilBrand.isNotBlank() && !reverse) Text(oilBrand, style = MaterialTheme.typography.titleMedium)
             }

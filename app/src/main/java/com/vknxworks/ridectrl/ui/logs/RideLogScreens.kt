@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.ridectrl.R
@@ -383,11 +384,11 @@ private fun TyreCard(vehicleId: String, s: TyreStatus) {
             CtrlSecondaryButton(
                 onClick = { nav.navigate(TyreEditRoute(vehicleId, position = s.position.name, event = TyreEvent.CHECK.name)) },
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.tyre_add_check), maxLines = 1) }
+            ) { Text(stringResource(R.string.tyre_add_check), maxLines = 1, overflow = TextOverflow.Ellipsis) }
             CtrlSecondaryButton(
                 onClick = { nav.navigate(TyreEditRoute(vehicleId, position = s.position.name, event = TyreEvent.FITTED.name)) },
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.tyre_add_fitted), maxLines = 1) }
+            ) { Text(stringResource(R.string.tyre_add_fitted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }
