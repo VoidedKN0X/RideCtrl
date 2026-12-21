@@ -64,14 +64,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X/RideCtrl` in Obtainium by hand.
 
-## Getting started
-
-1. On the **Garage** tab, tap **+** and add your vehicle. For a 2-stroke, keep **Start with the scooter service list** on (for a 4-stroke, **Start with the 4-stroke scooter service list**), then fill in your own intervals under **Maintenance**.
-2. Log fills with **Fuel** on the dashboard. Fill up to the top and mark **Filled up**: consumption shows from the second full fill.
-3. Turn on reminders under **Settings > Reminders** (tap your profile picture, then **Settings**) and allow notifications.
-
-Settings, Backup and About are behind your profile picture at the top right of the Garage and Tools tabs.
-
 ## Is it safe to install?
 
 - **Open source.** All of RideCtrl's code is in this repo, under the GPL-3.0 licence. Anyone can read it.
@@ -103,6 +95,14 @@ Settings, Backup and About are behind your profile picture at the top right of t
 No camera, storage, location or contacts permission: photos come through Android's photo picker or your own camera app.
 
 See [Privacy](#privacy) for what happens to your data.
+
+## Getting started
+
+1. On the **Garage** tab, tap **+** and add your vehicle. For a 2-stroke, keep **Start with the scooter service list** on (for a 4-stroke, **Start with the 4-stroke scooter service list**), then fill in your own intervals under **Maintenance**.
+2. Log fills with **Fuel** on the dashboard. Fill up to the top and mark **Filled up**: consumption shows from the second full fill.
+3. Turn on reminders under **Settings > Reminders** (tap your profile picture, then **Settings**) and allow notifications.
+
+Settings, Backup and About are behind your profile picture at the top right of the Garage and Tools tabs.
 
 ## Reminders on OPPO (ColorOS) and similar phones
 
@@ -139,6 +139,10 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your profil
 - Reminders are local notifications; on the lock screen they only say "RideCtrl reminder".
 - With the app lock on, reminders don't say what's due, and shortcuts and reminders open the lock screen first.
 - The Support, Report a bug, Source code and Licence links on the You page open in your browser, only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/RideCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How RideCtrl is made
 
