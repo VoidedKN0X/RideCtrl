@@ -14,9 +14,9 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <p>
 <img src=".github/assets/screenshots/1-garage.png" width="200" alt="Garage">
-<img src=".github/assets/screenshots/2-vehicle.png" width="200" alt="Vehicle">
+<img src=".github/assets/screenshots/2-charging-log.png" width="200" alt="Charging log">
 <img src=".github/assets/screenshots/3-fuel-economy.png" width="200" alt="Fuel economy">
-<img src=".github/assets/screenshots/4-logs.png" width="200" alt="Logs">
+<img src=".github/assets/screenshots/4-vehicle.png" width="200" alt="Vehicle">
 </p>
 
 ## Features
