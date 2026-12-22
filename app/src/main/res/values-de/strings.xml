@@ -211,7 +211,7 @@
     <string name="fuel_fills">Tankvorgänge</string>
     <string name="fuel_full">Voll</string>
     <string name="fuel_partial">Teilweise</string>
-    <string name="fuel_amount">Betrag</string>
+    <string name="fuel_amount">Menge</string>
     <string name="fuel_price_per">Preis pro %1$s</string>
     <string name="fuel_total_paid">Insgesamt gezahlt</string>
     <string name="fuel_full_tank">Vollgetankt</string>
@@ -471,10 +471,10 @@
     <string name="backup_sub">Eine Datei mit allen Protokollen und Fotos oder CSV für Tabellenkalkulationen</string>
     <string name="backup_group">Sicherung</string>
     <string name="backup_footer">Wird mit der Dateiauswahl von Android dort gespeichert, wo du willst; synchronisiere sie gern mit deinem eigenen Server. Sie enthält deine Protokolle, Fotos und Einheiten, nie die PIN der App-Sperre. Eine Wiederherstellung ersetzt alles auf diesem Smartphone.</string>
-    <string name="backup_to_file">In eine Datei sichern</string>
-    <string name="backup_to_file_sub">%1$d Fahrzeuge, %2$d Fotos, als .zip</string>
-    <string name="backup_encrypted">Verschlüsselte Sicherung</string>
-    <string name="backup_encrypted_sub">Mit einem Passwort geschützt (AES-256-GCM, PBKDF2). Empfohlen: Sie enthält Rahmennummern, Kennzeichen und Dokumente.</string>
+    <string name="backup_to_file">Ohne Passwort sichern</string>
+    <string name="backup_to_file_sub">Eine gewöhnliche .zip, die jeder öffnen kann, der die Datei hat.</string>
+    <string name="backup_encrypted">Mit Passwort sichern</string>
+    <string name="backup_encrypted_sub">Alle Fahrzeuge, Protokolle und Fotos in einer Datei, die nur dein Passwort öffnet. Sie enthält Rahmennummern, Kennzeichen und Dokumente.</string>
     <string name="backup_restore">Aus einer Datei wiederherstellen</string>
     <string name="backup_restore_sub">Eine .zip- oder verschlüsselte .ridectrl-Sicherung</string>
     <string name="backup_saved">Sicherung gespeichert</string>
@@ -687,12 +687,12 @@
         <item quantity="other">Die neuesten %d Sicherungen</item>
     </plurals>
     <string name="auto_backup_encrypt">Mit einem Passwort verschlüsseln</string>
-    <string name="auto_backup_encrypt_sub">Automatische Sicherungen werden wie eine „Verschlüsselte Sicherung“ verschlüsselt. Das Passwort wird verschlüsselt auf diesem Smartphone aufbewahrt.</string>
+    <string name="auto_backup_encrypt_sub">Automatische Sicherungen werden mit einem Passwort geschützt, wie eine Sicherung, die du selbst anlegst. Das Passwort wird verschlüsselt auf diesem Smartphone aufbewahrt.</string>
     <string name="auto_backup_password_title">Passwort für automatische Sicherungen</string>
     <string name="auto_backup_password_body">Mindestens %1$d Zeichen. Du brauchst es, um diese Sicherungen wiederherzustellen: Schreib es an einem sicheren Ort auf.</string>
     <string name="auto_backup_password_failed">Das Passwort konnte auf diesem Smartphone nicht sicher gespeichert werden. Automatische Sicherungen bleiben unverschlüsselt.</string>
     <string name="auto_backup_now">Jetzt sichern</string>
-    <string name="auto_backup_footer">Dieselbe Datei wie „In eine Datei sichern“, nachts von selbst in deinem Ordner erstellt. Nur die eigenen automatischen Sicherungen von RideCtrl (RideCtrl-auto-…) werden entfernt, wenn es mehr sind, als du behältst. Stelle eine mit „Aus einer Datei wiederherstellen“ wieder her.</string>
+    <string name="auto_backup_footer">Dieselbe Datei wie eine Sicherung, die du selbst anlegst, nachts von selbst in deinem Ordner erstellt. Nur die eigenen automatischen Sicherungen von RideCtrl (RideCtrl-auto-…) werden entfernt, wenn es mehr sind, als du behältst. Stelle eine mit „Aus einer Datei wiederherstellen“ wieder her.</string>
     <string name="auto_backup_last">Letzte automatische Sicherung: %1$s</string>
     <string name="auto_backup_never">Noch keine automatische Sicherung erstellt.</string>
     <string name="auto_backup_problem_folder">Der letzte Versuch ist fehlgeschlagen: Der Ordner ist nicht mehr erreichbar. Wähle ihn erneut.</string>
@@ -709,4 +709,51 @@
     <!-- Easter eggs -->
     <string name="egg_10k">🏆 10.000-km-Club</string>
     <string name="egg_two_stroke">💨 Zweitakt-Held</string>
+
+    <!-- Electric vehicles, and bringing in a fuel log. -->
+    <string name="quick_charge">Laden</string>
+    <string name="action_add_charge">Ladung eintragen</string>
+    <string name="charge_title">Ladeprotokoll</string>
+    <string name="charge_edit">Ladung bearbeiten</string>
+    <string name="charge_empty_title">Noch keine Ladungen</string>
+    <string name="charge_empty_body">Trage jede Ladung mit dem Kilometerstand und den kWh ein und ob der Akku voll war. Der Verbrauch wird zwischen zwei vollen Ladungen berechnet.</string>
+    <string name="charge_last_stat">Letztes Voll-zu-Voll</string>
+    <string name="charge_cost_per_km_sub">Nur Laden</string>
+    <string name="charge_need_two_full">Der Verbrauch erscheint nach zwei vollen Ladungen mit eingetragenem Kilometerstand.</string>
+    <string name="charge_list">Ladungen</string>
+    <string name="charge_full">Vollgeladen</string>
+    <string name="charge_full_sub">Nur volle Ladungen beenden eine Verbrauchsmessung</string>
+    <string name="charge_station">Ladepunkt</string>
+    <string name="charge_where">Wo</string>
+    <string name="charge_not_said">Nicht angegeben</string>
+    <string name="charge_home">Zu Hause</string>
+    <string name="charge_public">Öffentlich</string>
+    <string name="report_charging">Laden</string>
+    <string name="report_kwh">Geladene Energie</string>
+    <string name="report_charging_cost">Ladekosten</string>
+    <string name="csv_import_group">Tankprotokoll übernehmen (CSV)</string>
+    <string name="csv_import">Tankvorgänge aus einer CSV-Datei holen</string>
+    <string name="csv_import_footer">Aus einer anderen App oder einer Tabelle. Die erste Zeile muss die Spalten benennen: mindestens ein Datum und die Liter (oder kWh); Kilometerstand, Preis, Gesamtbetrag, voller Tank, Tankstelle und Notizen werden übernommen, wenn sie da sind. Du siehst zuerst, was dazukommt, und Tankvorgänge, die du schon hast, werden übersprungen.</string>
+    <string name="csv_import_unknown">Keine Tankvorgänge gefunden: Die Datei braucht eine Zeile mit einer Datumsspalte und einer Spalte für Liter oder kWh.</string>
+    <string name="csv_import_no_vehicle">Füge zuerst ein Fahrzeug hinzu.</string>
+    <string name="csv_import_title">Diese Tankvorgänge hinzufügen?</string>
+    <string name="csv_import_dates">Von %1$s bis %2$s</string>
+    <string name="csv_import_already">Schon im Protokoll, übersprungen: %1$d</string>
+    <string name="csv_import_unreadable">Kein Datum oder keine Menge, übersprungen: %1$d</string>
+    <string name="csv_import_other">Fahrzeug nicht in RideCtrl, übersprungen: %1$d</string>
+    <string name="csv_import_by_name">Jede Zeile geht an das Fahrzeug mit demselben Namen.</string>
+    <string name="csv_import_vehicle">Fahrzeug</string>
+    <string name="csv_import_price">Die Preisspalte ist</string>
+    <string name="csv_import_price_unit">Pro Liter</string>
+    <string name="csv_import_price_total">Der Gesamtbetrag</string>
+    <string name="csv_import_none">Nichts Neues in dieser Datei.</string>
+    <string name="csv_import_confirm">Hinzufügen</string>
+    <plurals name="csv_import_done">
+        <item quantity="one">%1$d Tankvorgang hinzugefügt</item>
+        <item quantity="other">%1$d Tankvorgänge hinzugefügt</item>
+    </plurals>
+    <plurals name="csv_import_count">
+        <item quantity="one">%1$d Tankvorgang wird hinzugefügt</item>
+        <item quantity="other">%1$d Tankvorgänge werden hinzugefügt</item>
+    </plurals>
 </resources>

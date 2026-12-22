@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Garage
 import androidx.compose.material.icons.outlined.TwoWheeler
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -81,7 +82,10 @@ fun GarageScreen() {
             )
             return@Column
         }
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        com.vknxworks.ridectrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.ridectrl.ui.nav.GarageRoute, list)
         LazyColumn(
+            state = list,
             contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current),
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -141,7 +145,8 @@ fun GarageScreen() {
                             if (v.photo != null) {
                                 PhotoThumb(v.photo, Modifier.size(52.dp))
                             } else {
-                                Icon(Icons.Outlined.TwoWheeler, null, Modifier.size(28.dp), tint = CtrlColors.Muted)
+                                // No picture: a garage, which is right for a scooter and a car alike.
+                                Icon(Icons.Outlined.Garage, null, Modifier.size(28.dp), tint = CtrlColors.Muted)
                             }
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

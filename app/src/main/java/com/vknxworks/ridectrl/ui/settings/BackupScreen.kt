@@ -23,6 +23,7 @@ import com.vknxworks.ridectrl.data.settings.AutoBackupEvery
 import com.vknxworks.ridectrl.ui.components.GroupChoice
 import com.vknxworks.ridectrl.ui.components.GroupSwitch
 import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.LocalGasStation
 import androidx.compose.material.icons.outlined.Lock
@@ -49,6 +50,7 @@ import com.vknxworks.ridectrl.container
 import com.vknxworks.ridectrl.data.BackupException
 import com.vknxworks.ridectrl.data.BackupFile
 import com.vknxworks.ridectrl.data.CsvExport
+import com.vknxworks.ridectrl.data.CsvImport
 import com.vknxworks.ridectrl.data.ReadBackup
 import com.vknxworks.ridectrl.ui.components.ConfirmDialog
 import com.vknxworks.ridectrl.ui.components.CtrlAlertDialog
@@ -166,6 +168,22 @@ fun BackupScreen() {
         }
     }
 
+    // ---------------------------------------------------------------- import a fuel log
+    var importing by remember { mutableStateOf<CsvImport.File?>(null) }
+    val pickCsv = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val file = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readNBytes(CsvImport.MAX_BYTES + 1) } ?: error("no file")
+                    if (bytes.size > CsvImport.MAX_BYTES) error("too big")
+                    CsvImport.read(String(bytes, Charsets.UTF_8), monthFirst = java.util.Locale.getDefault().country == "US")
+                }.getOrNull()?.takeIf { it.rows.isNotEmpty() }
+            }
+            if (file == null) toast(R.string.csv_import_unknown) else importing = file
+        }
+    }
+
     // ---------------------------------------------------------------- automatic backups
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     var autoStatus by remember { mutableStateOf(AutoBackup.status(context)) }
@@ -192,6 +210,9 @@ fun BackupScreen() {
                 runCatching { context.contentResolver.releasePersistableUriPermission(android.net.Uri.parse(old), flags) }
             }
             reschedule()
+            // Automatic backups start out password-protected: the first time a folder is chosen, the password is
+            // asked for at once. Cancelling leaves them unencrypted, with the switch below to change that.
+            if (old == null && !AutoBackup.hasPassword(context)) askAutoPassword = true
         }
     }
 
@@ -223,19 +244,20 @@ fun BackupScreen() {
         }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             Group(stringResource(R.string.backup_group), footer = stringResource(R.string.backup_footer)) {
-                GroupRow(
-                    stringResource(R.string.backup_to_file),
-                    stringResource(R.string.backup_to_file_sub, data.vehicles.size, data.photoNames().size),
-                    Icons.Outlined.Backup,
-                    showChevron = true,
-                    onClick = { if (!busy) startBackup(false) },
-                )
+                // The password-protected backup comes first: the file holds frame numbers, plates and documents.
                 GroupRow(
                     stringResource(R.string.backup_encrypted),
                     stringResource(R.string.backup_encrypted_sub),
                     Icons.Outlined.Lock,
                     showChevron = true,
                     onClick = { if (!busy) askEncrypt = true },
+                )
+                GroupRow(
+                    stringResource(R.string.backup_to_file),
+                    stringResource(R.string.backup_to_file_sub),
+                    Icons.Outlined.Backup,
+                    showChevron = true,
+                    onClick = { if (!busy) startBackup(false) },
                 )
                 GroupRow(
                     stringResource(R.string.backup_restore),
@@ -308,6 +330,24 @@ fun BackupScreen() {
                 GroupRow(stringResource(R.string.csv_parts), null, Icons.Outlined.Inventory2, showChevron = true, onClick = { exportCsv(CsvExport.Log.PARTS, "parts") })
                 GroupRow(stringResource(R.string.csv_temps), null, Icons.Outlined.Thermostat, showChevron = true, onClick = { exportCsv(CsvExport.Log.TEMPERATURES, "temperatures") })
             }
+            Group(stringResource(R.string.csv_import_group), footer = stringResource(R.string.csv_import_footer)) {
+                GroupRow(stringResource(R.string.csv_import), null, Icons.Outlined.FileUpload, showChevron = true, onClick = {
+                    if (c.logs.data.value.vehicles.isEmpty()) {
+                        toast(R.string.csv_import_no_vehicle)
+                    } else {
+                        AppLock.expectReturn()
+                        pickCsv.launch(arrayOf("text/csv", "text/comma-separated-values", "text/tab-separated-values", "text/plain", "application/csv", "application/vnd.ms-excel"))
+                    }
+                })
+            }
+        }
+    }
+
+    importing?.let { file ->
+        CsvImportDialog(file, onDismiss = { importing = null }) { add ->
+            importing = null
+            c.logs.update { d -> d.copy(fuel = d.fuel + add) }
+            Toast.makeText(context, context.resources.getQuantityString(R.plurals.csv_import_done, add.size, add.size), Toast.LENGTH_LONG).show()
         }
     }
 

@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.garage
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.ListAlt
+import androidx.compose.material.icons.outlined.EvStation
 import androidx.compose.material.icons.outlined.LocalGasStation
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Speed
@@ -62,6 +64,7 @@ import com.vknxworks.ridectrl.data.costLines
 import com.vknxworks.ridectrl.data.currentKm
 import com.vknxworks.ridectrl.data.dueList
 import com.vknxworks.ridectrl.data.fuelStats
+import com.vknxworks.ridectrl.data.isElectric
 import com.vknxworks.ridectrl.data.runningCostPerKm
 import com.vknxworks.ridectrl.data.state
 import com.vknxworks.ridectrl.ui.components.CtrlCard
@@ -114,6 +117,7 @@ fun VehicleScreen(id: String) {
     val data by c.logs.data.collectAsStateWithLifecycle()
     val settings by c.settings.settings.collectAsStateWithLifecycle()
     val fmt = rememberFmt()
+    val fuelFmt = rememberFmt(electric = data.vehicles.firstOrNull { it.id == id }?.isElectric == true)
     val v = data.vehicles.firstOrNull { it.id == id }
     if (v == null) {
         Column(Modifier.fillMaxSize()) {
@@ -168,7 +172,7 @@ fun VehicleScreen(id: String) {
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                QuickAdd(Icons.Outlined.LocalGasStation, stringResource(R.string.quick_fuel)) { nav.navigate(FuelEditRoute(id)) }
+                QuickAdd(if (v.isElectric) Icons.Outlined.EvStation else Icons.Outlined.LocalGasStation, stringResource(if (v.isElectric) R.string.quick_charge else R.string.quick_fuel)) { nav.navigate(FuelEditRoute(id)) }
                 QuickAdd(Icons.Outlined.Speed, stringResource(R.string.quick_odometer)) { nav.navigate(OdometerEditRoute(id)) }
                 QuickAdd(Icons.Outlined.Build, stringResource(R.string.quick_service)) { nav.navigate(ServiceEditRoute(id)) }
                 QuickAdd(Icons.Outlined.Thermostat, stringResource(R.string.quick_temp)) { nav.navigate(TempEditRoute(id)) }
@@ -209,7 +213,7 @@ fun VehicleScreen(id: String) {
             }
 
             StatRow(
-                { m -> StatTile(stringResource(R.string.stat_consumption), fmt.consumption(fuel.avgPer100), m, sub = fmt.economy(fuel.avgPer100)) },
+                { m -> StatTile(stringResource(R.string.stat_consumption), fuelFmt.consumption(fuel.avgPer100), m, sub = fuelFmt.economy(fuel.avgPer100)) },
                 { m -> StatTile(stringResource(R.string.stat_cost_per_km), fmt.moneyPerDistance(perKm), m) },
             )
             StatRow(
@@ -218,7 +222,7 @@ fun VehicleScreen(id: String) {
             )
 
             Group(stringResource(R.string.dash_logs)) {
-                GroupRow(stringResource(R.string.fuel_title), fuel.lastPer100?.let { stringResource(R.string.fuel_last_consumption, fmt.consumption(it)) }, Icons.Outlined.LocalGasStation, showChevron = true, onClick = { nav.navigate(FuelRoute(id)) })
+                GroupRow(stringResource(if (v.isElectric) R.string.charge_title else R.string.fuel_title), fuel.lastPer100?.let { stringResource(R.string.fuel_last_consumption, fuelFmt.consumption(it)) }, if (v.isElectric) Icons.Outlined.EvStation else Icons.Outlined.LocalGasStation, showChevron = true, onClick = { nav.navigate(FuelRoute(id)) })
                 GroupRow(
                     stringResource(R.string.maintenance_title),
                     when {
@@ -293,7 +297,8 @@ fun VehicleScreen(id: String) {
 private fun QuickAdd(icon: ImageVector, label: String, onClick: () -> Unit) {
     Column(
         Modifier
-            .width(76.dp)
+            // As wide as its name needs (the row scrolls sideways): "Onderhoud" and "Carburant" were cut to "Onderh…".
+            .widthIn(min = 76.dp)
             .clip(CtrlShapes.Control)
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
@@ -308,6 +313,6 @@ private fun QuickAdd(icon: ImageVector, label: String, onClick: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) { Icon(icon, null, Modifier.size(24.dp), tint = CtrlColors.Text) }
         Spacer(Modifier.size(6.dp))
-        Text(label, style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = CtrlType.Status, color = CtrlColors.Muted, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 4.dp))
     }
 }

@@ -23,7 +23,9 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 - **Works fully offline.** RideCtrl doesn't have the internet permission and never goes online. Everything stays on your phone
 - **Garage** with every vehicle (photo, make/model/year, engine type, plate, hidden VIN/frame number, purchase), each with its own **dashboard**: odometer, next maintenance, consumption, cost per km, last temperature, and quick-add for fuel, odometer, service, temperature and notes
-- **Fuel log** with consumption measured only between full tanks (L/100 km and km/L, or mpg), best and worst full-to-full, cost per km, monthly and yearly spend, and charts- **Fuel economy charts** over time with the average as a dashed line, per vehicle and for all your vehicles side by side, drawn by the app itself (no chart library)
+- **Fuel log** with consumption measured only between full tanks (L/100 km and km/L, or mpg), best and worst full-to-full, cost per km, monthly and yearly spend, and charts
+- **Fuel economy charts** over time with the average as a dashed line, per vehicle and for all your vehicles side by side, drawn by the app itself (no chart library)
+- **Electric vehicles:** a charging log in kWh instead of litres, with consumption between full charges (kWh/100 km and km/kWh, or mi/kWh), and the price per kWh at home and at public chargers
 - **Premix calculator** made for the pump: 25:1, 32:1, 40:1, 50:1 or your own ratio, fuel to oil in ml and the reverse, remembering each vehicle's ratio and oil
 - **Maintenance** with your own intervals by km and/or time (a 2-stroke and a 4-stroke scooter list to start from, every interval blank, so nothing is passed off as a manufacturer figure), service records with parts, costs, who did it and photos, and an OK / soon / overdue list
 - **Reminders** as local notifications for maintenance (by date, and by km: as soon as a logged odometer value reaches the limit, and ahead of time from your average riding) and document expiry
@@ -37,7 +39,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Documents** (insurance, registration, inspection…) with expiry dates and photos
 - **Costs:** total cost of ownership per vehicle, per category and per year, and cost per km
 - **Yearly report as a PDF**, made on your phone (no internet): km ridden, fuel, costs per category, services, mods and tyres fitted for a vehicle and a year of your choice
-- **Backup** to one file with every photo, optionally **encrypted** with a password; restore from it; **CSV export** for spreadsheets
+- **Backup** to one file with every photo, optionally **encrypted** with a password; restore from it; **CSV export** for spreadsheets, and **CSV import** of a fuel log from another app or a spreadsheet
 - **Scheduled local backups:** every day or every week, the same backup file is written by itself into a folder you pick (optionally encrypted with a password kept encrypted on the phone), keeping only the newest few of its own automatic backups. The nightly check hands the backup to an Android background job that waits until the battery isn't low; a backup is written as `….part` and gets its real name only once it's complete, so a cut-off one never counts as a backup
 - **App shortcuts** (Add fuel, Premix calculator, Add temp reading)
 - **Units your way:** km or miles, litres or gallons, °C or °F, and your currency, stored in metric so switching never changes your logs. Number fields take a comma or a period
@@ -112,10 +114,11 @@ RideCtrl checks once a day for maintenance and documents that are due, with a si
 
 Tap your profile picture, then **Backup and export** (also on the Tools tab):
 
-- **Back up to a file** saves every vehicle, log and photo plus your units in one `.zip`, wherever you choose with Android's file picker. Sync it to your own server (with Syncthing, for example) if you like.
-- **Encrypted backup** does the same with a password: AES-256-GCM, with the key made from your password with PBKDF2-HMAC-SHA256 (600,000 rounds). Recommended, since backups hold frame numbers, plates and photos of your documents. The password can't be recovered.
+- **Back up with a password** saves every vehicle, log and photo plus your units in one file only your password opens, wherever you choose with Android's file picker: AES-256-GCM, with the key made from your password with PBKDF2-HMAC-SHA256 (600,000 rounds). It comes first because backups hold frame numbers, plates and photos of your documents. The password can't be recovered. Sync the file to your own server (with Syncthing, for example) if you like.
+- **Back up without a password** saves the same as a plain `.zip` that anyone who gets the file can open.
 - **Restore from a file** checks the whole file first and asks before it **replaces** everything on the phone. The app lock stays as it is.
 - **CSV export** writes the fuel log, services, parts or temperature readings for spreadsheets.
+- **CSV import** (You > Backup and export) reads fills from another app or a spreadsheet. The file needs a row that names its columns: at least a date and the litres, gallons or kWh. Odometer, price, total, full tank, station and notes are used when they are there. RideCtrl shows what it would add first, asks only what the file leaves open (such as miles or kilometres), and skips fills you already have.
 
 ## App lock
 

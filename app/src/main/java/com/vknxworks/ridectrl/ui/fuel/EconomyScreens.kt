@@ -33,6 +33,7 @@ import com.vknxworks.ridectrl.data.FuelSegment
 import com.vknxworks.ridectrl.data.Vehicle
 import com.vknxworks.ridectrl.data.averagePer100
 import com.vknxworks.ridectrl.data.fuelSegments
+import com.vknxworks.ridectrl.data.isElectric
 import com.vknxworks.ridectrl.data.parseDate
 import com.vknxworks.ridectrl.ui.components.BarChart
 import com.vknxworks.ridectrl.ui.components.CtrlCard
@@ -89,6 +90,7 @@ fun EconomyScreen() {
     val nav = LocalNavigator.current
     val data by c.logs.data.collectAsStateWithLifecycle()
     val fmt = rememberFmt()
+    val evFmt = rememberFmt(electric = true)
     val rows = remember(data) {
         data.vehicles.sortedBy { it.created }.map { v ->
             val segs = fuelSegments(data.fuel.filter { it.vehicleId == v.id })
@@ -105,25 +107,28 @@ fun EconomyScreen() {
         LazyColumn(Modifier.fillMaxSize().navigationBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
                 Text(
-                    stringResource(R.string.economy_intro, fmt.consumptionUnit),
+                    stringResource(R.string.economy_intro, listOfNotNull(fmt.consumptionUnit.takeIf { rows.any { r -> !r.vehicle.isElectric } }, evFmt.consumptionUnit.takeIf { rows.any { r -> r.vehicle.isElectric } }).joinToString(" / ")),
                     style = MaterialTheme.typography.bodySmall,
                     color = CtrlColors.Muted,
                     modifier = Modifier.padding(horizontal = Gutter, vertical = 6.dp),
                 )
             }
-            if (rows.size >= 2) {
+            // Litres and kilowatt-hours can't share an axis: one comparison each.
+            for ((f, group) in listOf(fmt to rows.filter { !it.vehicle.isElectric }, evFmt to rows.filter { it.vehicle.isElectric })) {
+                if (group.size < 2) continue
                 item {
                     CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
-                        SectionLabel(stringResource(R.string.economy_compare, fmt.consumptionUnit))
+                        SectionLabel(stringResource(R.string.economy_compare, f.consumptionUnit))
                         Spacer(Modifier.size(10.dp))
                         BarChart(
-                            rows.map { r -> r.vehicle.name to (r.average?.let { fmt.consumptionValue(it) } ?: 0.0) },
-                            labelFor = { fmt.num(it, 1) },
+                            group.map { r -> r.vehicle.name to (r.average?.let { f.consumptionValue(it) } ?: 0.0) },
+                            labelFor = { f.num(it, 1) },
                         )
                     }
                 }
             }
             items(rows, key = { it.vehicle.id }) { r ->
+                val vf = if (r.vehicle.isElectric) evFmt else fmt
                 CtrlCard(
                     Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp),
                     onClick = { nav.navigate(FuelRoute(r.vehicle.id)) },
@@ -139,12 +144,12 @@ fun EconomyScreen() {
                         }
                         Column {
                             SectionLabel(stringResource(R.string.economy_avg_short))
-                            Text(fmt.consumption(r.average), style = CtrlType.LabelStrong, color = CtrlColors.AccentText)
+                            Text(vf.consumption(r.average), style = CtrlType.LabelStrong, color = CtrlColors.AccentText)
                         }
                     }
                     if (r.segments.size >= 2) {
                         Spacer(Modifier.size(12.dp))
-                        EconomyChart(r.segments, r.average, fmt)
+                        EconomyChart(r.segments, r.average, vf)
                     }
                 }
             }

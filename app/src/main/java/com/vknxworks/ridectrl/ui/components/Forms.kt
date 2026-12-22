@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.components
 
+import androidx.compose.ui.layout.onSizeChanged
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,6 +22,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -91,9 +94,9 @@ import java.time.ZoneOffset
 
 /** The user's units, money and date formatting, following Settings. */
 @Composable
-fun rememberFmt(): Fmt {
+fun rememberFmt(electric: Boolean = false): Fmt {
     val settings by LocalContext.current.container.settings.settings.collectAsStateWithLifecycle()
-    return remember(settings) { Fmt(settings) }
+    return remember(settings, electric) { Fmt(settings, electric = electric) }
 }
 
 // ---------- Form screens ----------
@@ -570,18 +573,44 @@ fun EntryRow(title: String, subtitle: String?, value: String?, onClick: () -> Un
 @Composable
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: String? = null) {
     CtrlCard(modifier, padding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp)) {
-        SectionLabel(label)
+        TileLabel(label)
         Spacer(Modifier.size(6.dp))
         Text(value, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleLarge.fontSize, stepSize = 1.sp))
-        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/**
+ * A tile's label: up to two lines, and never broken inside a word. When the longest word is wider than the tile
+ * ("BETRIEBSKOSTEN" at a large text size), the label is set smaller until that word fits (down to half size).
+ */
+@Composable
+private fun TileLabel(label: String) {
+    val text = label.uppercase()
+    val style = CtrlType.Label
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    // The width is read after the first layout (not with BoxWithConstraints: tiles in a row are measured for their
+    // natural height first, which that can't answer).
+    var width by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val longest = androidx.compose.runtime.remember(text, style) {
+        text.split(' ', '\n').maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width } ?: 0
+    }
+    // A little spare room: a word that fits to the last pixel when measured alone can still be broken in the label.
+    val need = longest * 1.06f
+    val scale = if (width > 0 && need > width) (width / need).coerceIn(0.5f, 1f) else 1f
+    Text(
+        text,
+        style = if (scale < 1f) style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale) else style,
+        color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().onSizeChanged { width = it.width },
+    )
 }
 
 /** Two stat tiles side by side. */
 @Composable
 fun StatRow(a: @Composable (Modifier) -> Unit, b: @Composable (Modifier) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        a(Modifier.weight(1f))
-        b(Modifier.weight(1f))
+    Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 5.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        a(Modifier.weight(1f).fillMaxHeight())
+        b(Modifier.weight(1f).fillMaxHeight())
     }
 }

@@ -9,6 +9,7 @@ import android.graphics.pdf.PdfDocument
 import com.vknxworks.ridectrl.R
 import com.vknxworks.ridectrl.data.CostCategory
 import com.vknxworks.ridectrl.data.Fmt
+import com.vknxworks.ridectrl.data.isElectric
 import com.vknxworks.ridectrl.data.ReportLine
 import com.vknxworks.ridectrl.data.TyrePosition
 import com.vknxworks.ridectrl.data.YearReport
@@ -64,11 +65,13 @@ object YearReportPdf {
         if (r.checks > 0) w.pair(context.getString(R.string.report_checks), r.checks.toString())
         if (r.jettingChanges > 0) w.pair(context.getString(R.string.report_jetting_changes), r.jettingChanges.toString())
 
-        w.heading(context.getString(R.string.report_fuel))
-        w.pair(context.getString(R.string.report_fills), r.fills.toString())
-        w.pair(context.getString(R.string.report_litres), fmt.volume(r.litres))
-        w.pair(context.getString(R.string.report_fuel_cost), fmt.money(r.fuelCost))
-        w.pair(context.getString(R.string.stat_consumption), fmt.consumption(r.avgPer100))
+        val ev = r.vehicle.isElectric
+        val fuelFmt = if (ev) Fmt(fmt.settings, electric = true) else fmt
+        w.heading(context.getString(if (ev) R.string.report_charging else R.string.report_fuel))
+        w.pair(context.getString(if (ev) R.string.charge_list else R.string.report_fills), r.fills.toString())
+        w.pair(context.getString(if (ev) R.string.report_kwh else R.string.report_litres), fuelFmt.volume(r.litres))
+        w.pair(context.getString(if (ev) R.string.report_charging_cost else R.string.report_fuel_cost), fmt.money(r.fuelCost))
+        w.pair(context.getString(R.string.stat_consumption), fuelFmt.consumption(r.avgPer100))
 
         w.heading(context.getString(R.string.report_costs))
         if (r.costsByCategory.isEmpty()) {

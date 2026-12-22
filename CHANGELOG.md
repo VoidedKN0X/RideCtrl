@@ -4,6 +4,32 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.0 (2026-12-22)
+
+Checked on a phone before this release was published: the Garage, a vehicle's page, the fuel log with its chart, Tools and Backup and export in dark and light, large text, landscape and four languages; the update from 0.14.3 with a vehicle; the password question after picking a backup folder; the import of a CSV file; and the new charge form.
+
+### Changed
+- **Backups are password-protected first.** "Back up with a password" is now the first choice on Backup and export, and "Back up without a password" says plainly that anyone with the file can open it. The first time you pick a folder for automatic backups, RideCtrl asks for a password at once (you can still say no). Existing backups, and automatic backups you already set up, stay as they are.
+- A vehicle without a picture shows a garage instead of a motorbike, which was wrong for a car.
+- The keyboard is asked not to learn from what you type in the app.
+
+### Added
+- **Charging log for electric vehicles.** An electric vehicle now logs charges in kWh instead of fuel in litres: consumption between full charges (kWh/100 km and km/kWh, or miles per kWh), cost per km, and what a kWh costs you at home and at public chargers. Amounts already logged for an electric vehicle are kept and read as kWh.
+- **Import a fuel log from a CSV file** (You > Backup and export), from another app or a spreadsheet. RideCtrl recognises the columns by their names, shows what it would add before anything changes, and skips fills you already have.
+- **Tapping the tab you're already on** takes its page back to the top (bottom bar and side rail).
+
+### Fixed
+- With very large text, the amount and the price of a fill stand below each other, so their names no longer break.
+- **German and French:** the amount of fuel was labelled with a word for an amount of money.
+- **A vehicle's page at larger text or in German, French and Dutch:** the quick-add names were cut ("Onderh…", "Carb…"), tile labels broke inside a word ("BETRIEBSKOSTE-N") and the line under Running cost was cut off even at the normal size. Names show whole, labels shrink until their longest word fits, and the line under a number may take two lines.
+- **Fuel economy chart:** the "Average" label sat on top of the line and its last points. It now has a plate of its own behind it.
+- **Turning the phone** (bar ↔ side rail) reset the page you were on. Pages now stay as they were.
+- The selected tab's name shows whenever it fits (it could stay hidden after it once didn't fit).
+
+### Security
+- The reminder receiver only acts on the daily check RideCtrl set itself and on the system's restart, update and clock announcements.
+- Releases are signed with APK Signature Scheme v2 and v3 (same key), and a release is only made when the unit tests pass, the app's permissions are exactly the documented ones, no library has a known vulnerability and the app doesn't log.
+
 ## v0.14.3 (2026-12-16)
 
 Checked on a phone (Oppo, Android 17, English (Belgium)) with a debug build and a made-up garage of three vehicles and two years of logs: Garage, a vehicle's page, Costs, Fuel log, Fuel economy, Tools, You and Settings in dark and light, in Dutch, French and German, with large text and a larger display size, in landscape; adding a vehicle; Back tapped twice quickly; reopening after Android closed the app in the background; scrolling (no janky frames to speak of); turning reminders on (the daily check is scheduled); nothing running while the app is in the background.

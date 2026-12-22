@@ -35,6 +35,8 @@ import com.vknxworks.ridectrl.ui.theme.Gutter
 /** The Tools tab: the premix calculator, the shared parts inventory and backup. */
 @Composable
 fun ToolsScreen() {
+    val page = rememberScrollState()
+    com.vknxworks.ridectrl.ui.nav.ScrollToTopOnReselect(com.vknxworks.ridectrl.ui.nav.ToolsRoute, page)
     val c = LocalContext.current.container
     val nav = LocalNavigator.current
     val data by c.logs.data.collectAsStateWithLifecycle()
@@ -43,7 +45,7 @@ fun ToolsScreen() {
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(page)
             .padding(bottom = 24.dp + LocalBottomClearance.current),
     ) {
         TabTitle(stringResource(R.string.tab_tools))

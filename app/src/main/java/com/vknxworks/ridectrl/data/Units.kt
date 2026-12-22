@@ -63,8 +63,11 @@ fun moneyFormat(locale: Locale, currency: Currency): NumberFormat {
     return f
 }
 
-/** Formats numbers, units, money and dates for the user's settings and language. */
-class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefault()) {
+/**
+ * Formats numbers, units, money and dates for the user's settings and language. [electric]: for an electric vehicle,
+ * whose amounts are kWh: consumption is then kWh/100 km, or miles per kWh with miles.
+ */
+class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefault(), val electric: Boolean = false) {
     private fun number(v: Double, decimals: Int): String =
         NumberFormat.getNumberInstance(locale).apply {
             maximumFractionDigits = decimals
@@ -81,20 +84,21 @@ class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefa
 
     // ----- Volume -----
     val volumeUnit: String
-        get() = when (settings.volume) {
-            VolumeUnit.LITRE -> "L"
-            VolumeUnit.US_GALLON -> "gal"
-            VolumeUnit.UK_GALLON -> "imp gal"
+        get() = when {
+            electric -> "kWh"
+            settings.volume == VolumeUnit.US_GALLON -> "gal"
+            settings.volume == VolumeUnit.UK_GALLON -> "imp gal"
+            else -> "L"
         }
-    fun litresToUser(l: Double): Double = when (settings.volume) {
-        VolumeUnit.LITRE -> l
-        VolumeUnit.US_GALLON -> l / LITRES_PER_US_GAL
-        VolumeUnit.UK_GALLON -> l / LITRES_PER_UK_GAL
+    fun litresToUser(l: Double): Double = when {
+        electric || settings.volume == VolumeUnit.LITRE -> l
+        settings.volume == VolumeUnit.US_GALLON -> l / LITRES_PER_US_GAL
+        else -> l / LITRES_PER_UK_GAL
     }
-    fun userToLitres(v: Double): Double = when (settings.volume) {
-        VolumeUnit.LITRE -> v
-        VolumeUnit.US_GALLON -> v * LITRES_PER_US_GAL
-        VolumeUnit.UK_GALLON -> v * LITRES_PER_UK_GAL
+    fun userToLitres(v: Double): Double = when {
+        electric || settings.volume == VolumeUnit.LITRE -> v
+        settings.volume == VolumeUnit.US_GALLON -> v * LITRES_PER_US_GAL
+        else -> v * LITRES_PER_UK_GAL
     }
     fun volume(l: Double?, decimals: Int = 2): String = l?.let { "${number(litresToUser(it), decimals)} $volumeUnit" } ?: "–"
     fun volumeInput(l: Double?): String = l?.let { plain(litresToUser(it), 3) } ?: ""
@@ -102,6 +106,7 @@ class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefa
     /** Consumption in the user's units: L/100 km and km/L for metric, mpg for miles. */
     fun consumption(litresPer100km: Double?): String {
         if (litresPer100km == null || litresPer100km <= 0) return "–"
+        if (electric) return "${number(consumptionValue(litresPer100km), if (settings.distance == DistanceUnit.MI) 2 else 1)} $consumptionUnit"
         return if (settings.distance == DistanceUnit.MI) {
             val gal = if (settings.volume == VolumeUnit.UK_GALLON) LITRES_PER_UK_GAL else LITRES_PER_US_GAL
             val mpg = 100.0 / litresPer100km * gal / KM_PER_MILE
@@ -113,16 +118,21 @@ class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefa
     /** The number [consumption] shows (L/100 km, or mpg with miles), for charts. */
     fun consumptionValue(litresPer100km: Double): Double {
         if (settings.distance != DistanceUnit.MI || litresPer100km <= 0) return litresPer100km
+        if (electric) return 100.0 / litresPer100km / KM_PER_MILE
         return per100ToMpg(litresPer100km, imperial = settings.volume == VolumeUnit.UK_GALLON)
     }
 
     /** True when a higher number is better (mpg); with L/100 km lower is better. */
     val higherIsBetter: Boolean get() = settings.distance == DistanceUnit.MI
-    val consumptionUnit: String get() = if (settings.distance == DistanceUnit.MI) "mpg" else "L/100 km"
+    val consumptionUnit: String
+        get() = when {
+            settings.distance == DistanceUnit.MI -> if (electric) "mi/kWh" else "mpg"
+            else -> if (electric) "kWh/100 km" else "L/100 km"
+        }
 
     fun economy(litresPer100km: Double?): String? {
         if (litresPer100km == null || litresPer100km <= 0 || settings.distance == DistanceUnit.MI) return null
-        return "${number(100.0 / litresPer100km, 1)} km/L"
+        return "${number(100.0 / litresPer100km, 1)} ${if (electric) "km/kWh" else "km/L"}"
     }
 
     // ----- Temperature -----
@@ -141,6 +151,11 @@ class Fmt(val settings: AppSettings, private val locale: Locale = Locale.getDefa
         val perUnit = if (settings.distance == DistanceUnit.MI) it * KM_PER_MILE else it
         val f = moneyFormat(locale, currency).apply { minimumFractionDigits = 3; maximumFractionDigits = 3 }
         "${f.format(perUnit)} / $distanceUnit"
+    } ?: "–"
+    /** Money per litre, gallon or kWh, from the stored price per litre (or kWh). */
+    fun moneyPerVolume(perLitre: Double?): String = perLitre?.let {
+        val f = moneyFormat(locale, currency).apply { minimumFractionDigits = 2; maximumFractionDigits = 3 }
+        "${f.format(it / litresToUser(1.0))} / $volumeUnit"
     } ?: "–"
     fun moneyInput(v: Double?): String = v?.let { plain(it, 2) } ?: ""
 

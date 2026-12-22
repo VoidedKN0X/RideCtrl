@@ -512,10 +512,10 @@
     <string name="backup_sub">One file with every log and photo, or CSV for spreadsheets</string>
     <string name="backup_group">Backup</string>
     <string name="backup_footer">Saved where you choose with Android\'s file picker; sync it to your own server if you like. It holds your logs, photos and units, never the app lock PIN. Restoring replaces everything on this phone.</string>
-    <string name="backup_to_file">Back up to a file</string>
-    <string name="backup_to_file_sub">%1$d vehicles, %2$d photos, as a .zip</string>
-    <string name="backup_encrypted">Encrypted backup</string>
-    <string name="backup_encrypted_sub">Locked with a password (AES-256-GCM, PBKDF2). Recommended: it holds frame numbers, plates and documents.</string>
+    <string name="backup_to_file">Back up without a password</string>
+    <string name="backup_to_file_sub">A plain .zip that anyone who gets the file can open.</string>
+    <string name="backup_encrypted">Back up with a password</string>
+    <string name="backup_encrypted_sub">Every vehicle, log and photo in one file that only your password opens. It holds frame numbers, plates and documents.</string>
     <string name="backup_restore">Restore from a file</string>
     <string name="backup_restore_sub">A .zip or encrypted .ridectrl backup</string>
     <string name="backup_saved">Backup saved</string>
@@ -741,12 +741,12 @@
         <item quantity="other">The newest %d backups</item>
     </plurals>
     <string name="auto_backup_encrypt">Encrypt with a password</string>
-    <string name="auto_backup_encrypt_sub">Automatic backups are encrypted like an \"Encrypted backup\". The password is kept on this phone, encrypted.</string>
+    <string name="auto_backup_encrypt_sub">Automatic backups are locked with a password like a backup you make yourself. The password is kept on this phone, encrypted.</string>
     <string name="auto_backup_password_title">Password for automatic backups</string>
     <string name="auto_backup_password_body">At least %1$d characters. You need it to restore these backups: write it down somewhere safe.</string>
     <string name="auto_backup_password_failed">The password couldn\'t be saved securely on this phone. Automatic backups stay unencrypted.</string>
     <string name="auto_backup_now">Back up now</string>
-    <string name="auto_backup_footer">The same file as \"Back up to a file\", made by itself during the night into your folder. Only RideCtrl\'s own automatic backups (RideCtrl-auto-…) are removed when there are more than you keep. Restore one with Restore from a file.</string>
+    <string name="auto_backup_footer">The same file as a backup you make yourself, made by itself during the night into your folder. Only RideCtrl\'s own automatic backups (RideCtrl-auto-…) are removed when there are more than you keep. Restore one with Restore from a file.</string>
     <string name="auto_backup_last">Last automatic backup: %1$s</string>
     <string name="auto_backup_never">No automatic backup made yet.</string>
     <string name="auto_backup_problem_folder">The last try failed: the folder can\'t be reached any more. Pick it again.</string>
@@ -763,4 +763,51 @@
     <!-- Easter eggs -->
     <string name="egg_10k">🏆 10,000 km club</string>
     <string name="egg_two_stroke">💨 Two-stroke hero</string>
+
+    <!-- Electric vehicles, and bringing in a fuel log. -->
+    <string name="quick_charge">Charge</string>
+    <string name="action_add_charge">Add charge</string>
+    <string name="charge_title">Charging log</string>
+    <string name="charge_edit">Edit charge</string>
+    <string name="charge_empty_title">No charges yet</string>
+    <string name="charge_empty_body">Log each charge with the odometer, the kWh and whether the battery was full. Consumption is worked out between two full charges.</string>
+    <string name="charge_last_stat">Last full-to-full</string>
+    <string name="charge_cost_per_km_sub">Charging only</string>
+    <string name="charge_need_two_full">Consumption shows after two full charges with the odometer filled in.</string>
+    <string name="charge_list">Charges</string>
+    <string name="charge_full">Charged to full</string>
+    <string name="charge_full_sub">Only full charges count as the end of a consumption measurement</string>
+    <string name="charge_station">Charger</string>
+    <string name="charge_where">Where</string>
+    <string name="charge_not_said">Not said</string>
+    <string name="charge_home">At home</string>
+    <string name="charge_public">Public</string>
+    <string name="report_charging">Charging</string>
+    <string name="report_kwh">Energy charged</string>
+    <string name="report_charging_cost">Charging cost</string>
+    <string name="csv_import_group">Bring in a fuel log (CSV)</string>
+    <string name="csv_import">Import fills from a CSV file</string>
+    <string name="csv_import_footer">From another app or a spreadsheet. The first row has to name the columns: at least a date and the litres (or kWh); odometer, price, total, full tank, station and notes are used when they are there. You see what will be added first, and fills you already have are skipped.</string>
+    <string name="csv_import_unknown">No fills found: the file needs a row naming a date column and a litres or kWh column.</string>
+    <string name="csv_import_no_vehicle">Add a vehicle first.</string>
+    <string name="csv_import_title">Add these fills?</string>
+    <string name="csv_import_dates">From %1$s to %2$s</string>
+    <string name="csv_import_already">Already in the log, skipped: %1$d</string>
+    <string name="csv_import_unreadable">No date or amount, skipped: %1$d</string>
+    <string name="csv_import_other">Vehicle not in RideCtrl, skipped: %1$d</string>
+    <string name="csv_import_by_name">Each line goes to the vehicle with the same name.</string>
+    <string name="csv_import_vehicle">Vehicle</string>
+    <string name="csv_import_price">The price column is</string>
+    <string name="csv_import_price_unit">Per litre</string>
+    <string name="csv_import_price_total">The total</string>
+    <string name="csv_import_none">Nothing new in this file.</string>
+    <string name="csv_import_confirm">Add</string>
+    <plurals name="csv_import_done">
+        <item quantity="one">%1$d fill added</item>
+        <item quantity="other">%1$d fills added</item>
+    </plurals>
+    <plurals name="csv_import_count">
+        <item quantity="one">%1$d fill to add</item>
+        <item quantity="other">%1$d fills to add</item>
+    </plurals>
 </resources>

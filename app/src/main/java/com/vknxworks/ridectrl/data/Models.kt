@@ -11,6 +11,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class EngineType { TWO_STROKE_PREMIX, TWO_STROKE_INJECTION, FOUR_STROKE, ELECTRIC }
 
+/** Electric vehicles log charges in kWh where the others log fills in litres. */
+val Vehicle.isElectric: Boolean get() = engine == EngineType.ELECTRIC
+
 val EngineType.isTwoStroke: Boolean get() = this == EngineType.TWO_STROKE_PREMIX || this == EngineType.TWO_STROKE_INJECTION
 
 @Serializable
@@ -45,6 +48,7 @@ data class FuelEntry(
     val vehicleId: String,
     val date: String,
     val odometer: Double? = null,
+    /** Litres; for an electric vehicle kilowatt-hours (and the price is per kWh). */
     val litres: Double,
     val pricePerLitre: Double? = null,
     val total: Double? = null,
@@ -55,6 +59,8 @@ data class FuelEntry(
     val oilMl: Double? = null,
     val oilCost: Double? = null,
     val notes: String = "",
+    /** Electric: charged at home (true) or at a public charger (false); null when not said. */
+    val atHome: Boolean? = null,
 )
 
 @Serializable

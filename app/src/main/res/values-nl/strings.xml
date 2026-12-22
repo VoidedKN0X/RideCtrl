@@ -460,10 +460,10 @@
     <string name="backup_sub">Eén bestand met elk logboek en elke foto, of CSV voor rekenbladen</string>
     <string name="backup_group">Back-up</string>
     <string name="backup_footer">Bewaard waar je kiest met de bestandskiezer van Android; synchroniseer het naar je eigen server als je wilt. Het bevat je logboeken, foto\'s en eenheden, nooit de pincode van de app-vergrendeling. Terugzetten vervangt alles op deze telefoon.</string>
-    <string name="backup_to_file">Back-up naar een bestand</string>
-    <string name="backup_to_file_sub">%1$d voertuigen, %2$d foto\'s, als .zip</string>
-    <string name="backup_encrypted">Versleutelde back-up</string>
-    <string name="backup_encrypted_sub">Beveiligd met een wachtwoord (AES-256-GCM, PBKDF2). Aangeraden: het bevat chassisnummers, nummerplaten en documenten.</string>
+    <string name="backup_to_file">Back-up zonder wachtwoord</string>
+    <string name="backup_to_file_sub">Een gewone .zip die iedereen met het bestand kan openen.</string>
+    <string name="backup_encrypted">Back-up met een wachtwoord</string>
+    <string name="backup_encrypted_sub">Elk voertuig, logboek en elke foto in één bestand dat alleen je wachtwoord opent. Het bevat chassisnummers, nummerplaten en documenten.</string>
     <string name="backup_restore">Terugzetten uit een bestand</string>
     <string name="backup_restore_sub">Een .zip- of versleutelde .ridectrl-back-up</string>
     <string name="backup_saved">Back-up bewaard</string>
@@ -671,12 +671,12 @@
         <item quantity="other">De nieuwste %d back-ups</item>
     </plurals>
     <string name="auto_backup_encrypt">Versleutelen met een wachtwoord</string>
-    <string name="auto_backup_encrypt_sub">Automatische back-ups worden versleuteld zoals een \"Versleutelde back-up\". Het wachtwoord wordt op deze telefoon bewaard, versleuteld.</string>
+    <string name="auto_backup_encrypt_sub">Automatische back-ups worden met een wachtwoord beveiligd, zoals een back-up die je zelf maakt. Het wachtwoord wordt op deze telefoon bewaard, versleuteld.</string>
     <string name="auto_backup_password_title">Wachtwoord voor automatische back-ups</string>
     <string name="auto_backup_password_body">Minstens %1$d tekens. Je hebt het nodig om deze back-ups terug te zetten: schrijf het ergens veilig op.</string>
     <string name="auto_backup_password_failed">Het wachtwoord kon niet veilig bewaard worden op deze telefoon. Automatische back-ups blijven onversleuteld.</string>
     <string name="auto_backup_now">Nu een back-up maken</string>
-    <string name="auto_backup_footer">Hetzelfde bestand als \"Back-up naar een bestand\", \'s nachts vanzelf gemaakt in je map. Alleen de eigen automatische back-ups van RideCtrl (RideCtrl-auto-…) worden verwijderd als er meer zijn dan je bijhoudt. Zet er een terug met Terugzetten uit een bestand.</string>
+    <string name="auto_backup_footer">Hetzelfde bestand als een back-up die je zelf maakt, \'s nachts vanzelf gemaakt in je map. Alleen de eigen automatische back-ups van RideCtrl (RideCtrl-auto-…) worden verwijderd als er meer zijn dan je bijhoudt. Zet er een terug met Terugzetten uit een bestand.</string>
     <string name="auto_backup_last">Laatste automatische back-up: %1$s</string>
     <string name="auto_backup_never">Nog geen automatische back-up gemaakt.</string>
     <string name="auto_backup_problem_folder">De laatste poging mislukte: de map is niet meer bereikbaar. Kies ze opnieuw.</string>
@@ -693,4 +693,51 @@
     <!-- Easter eggs -->
     <string name="egg_10k">🏆 10.000 km-club</string>
     <string name="egg_two_stroke">💨 Tweetaktheld</string>
+
+    <!-- Electric vehicles, and bringing in a fuel log. -->
+    <string name="quick_charge">Laden</string>
+    <string name="action_add_charge">Laadbeurt toevoegen</string>
+    <string name="charge_title">Laadlogboek</string>
+    <string name="charge_edit">Laadbeurt bewerken</string>
+    <string name="charge_empty_title">Nog geen laadbeurten</string>
+    <string name="charge_empty_body">Noteer elke laadbeurt met de kilometerstand, de kWh en of de batterij vol was. Het verbruik wordt berekend tussen twee volle laadbeurten.</string>
+    <string name="charge_last_stat">Laatste vol-tot-vol</string>
+    <string name="charge_cost_per_km_sub">Alleen laden</string>
+    <string name="charge_need_two_full">Het verbruik verschijnt na twee volle laadbeurten met de kilometerstand ingevuld.</string>
+    <string name="charge_list">Laadbeurten</string>
+    <string name="charge_full">Volgeladen</string>
+    <string name="charge_full_sub">Alleen volle laadbeurten tellen als einde van een verbruiksmeting</string>
+    <string name="charge_station">Laadpunt</string>
+    <string name="charge_where">Waar</string>
+    <string name="charge_not_said">Niet opgegeven</string>
+    <string name="charge_home">Thuis</string>
+    <string name="charge_public">Openbaar</string>
+    <string name="report_charging">Laden</string>
+    <string name="report_kwh">Geladen energie</string>
+    <string name="report_charging_cost">Laadkosten</string>
+    <string name="csv_import_group">Een tanklogboek binnenhalen (CSV)</string>
+    <string name="csv_import">Tankbeurten uit een CSV-bestand halen</string>
+    <string name="csv_import_footer">Uit een andere app of een rekenblad. De eerste rij moet de kolommen benoemen: minstens een datum en de liters (of kWh); kilometerstand, prijs, totaal, volle tank, station en notities worden gebruikt als ze er zijn. Je ziet eerst wat erbij komt, en tankbeurten die je al hebt, worden overgeslagen.</string>
+    <string name="csv_import_unknown">Geen tankbeurten gevonden: het bestand heeft een rij nodig met een datumkolom en een kolom met liters of kWh.</string>
+    <string name="csv_import_no_vehicle">Voeg eerst een voertuig toe.</string>
+    <string name="csv_import_title">Deze tankbeurten toevoegen?</string>
+    <string name="csv_import_dates">Van %1$s tot %2$s</string>
+    <string name="csv_import_already">Al in het logboek, overgeslagen: %1$d</string>
+    <string name="csv_import_unreadable">Geen datum of hoeveelheid, overgeslagen: %1$d</string>
+    <string name="csv_import_other">Voertuig niet in RideCtrl, overgeslagen: %1$d</string>
+    <string name="csv_import_by_name">Elke regel gaat naar het voertuig met dezelfde naam.</string>
+    <string name="csv_import_vehicle">Voertuig</string>
+    <string name="csv_import_price">De prijskolom is</string>
+    <string name="csv_import_price_unit">Per liter</string>
+    <string name="csv_import_price_total">Het totaal</string>
+    <string name="csv_import_none">Niets nieuws in dit bestand.</string>
+    <string name="csv_import_confirm">Toevoegen</string>
+    <plurals name="csv_import_done">
+        <item quantity="one">%1$d tankbeurt toegevoegd</item>
+        <item quantity="other">%1$d tankbeurten toegevoegd</item>
+    </plurals>
+    <plurals name="csv_import_count">
+        <item quantity="one">%1$d tankbeurt toe te voegen</item>
+        <item quantity="other">%1$d tankbeurten toe te voegen</item>
+    </plurals>
 </resources>

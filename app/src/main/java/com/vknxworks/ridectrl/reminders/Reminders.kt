@@ -207,7 +207,20 @@ object Reminders {
 
 /** The daily check, and re-arming after a reboot, an app update or a time change. */
 class ReminderReceiver : BroadcastReceiver() {
+    private companion object {
+        val EXPECTED = setOf(
+            "com.vknxworks.ridectrl.CHECK_REMINDERS",
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+        )
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
+        // Only what this receiver is for: the daily check RideCtrl set itself, and the system's own announcements.
+        // Anything else is ignored (the receiver isn't exported, so this is a second lock on the same door).
+        if (intent.action !in EXPECTED) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

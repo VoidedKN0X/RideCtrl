@@ -292,9 +292,16 @@ object CsvExport {
         val sb = StringBuilder()
         when (log) {
             Log.FUEL -> {
-                sb.appendLine(row("vehicle", "date", "odometer_km", "litres", "price_per_litre_$currency", "total_$currency", "full_tank", "premix_ratio", "oil_ml", "oil_cost_$currency", "station", "notes"))
+                sb.appendLine(row("vehicle", "date", "odometer_km", "litres", "price_per_litre_$currency", "total_$currency", "full_tank", "premix_ratio", "oil_ml", "oil_cost_$currency", "station", "notes", "kwh", "price_per_kwh_$currency", "at_home"))
+                val electric = data.vehicles.filter { it.isElectric }.map { it.id }.toSet()
                 data.fuel.sortedBy { it.date }.forEach {
-                    sb.appendLine(row(names[it.vehicleId], it.date, it.odometer, it.litres, it.pricePerLitre, it.total, it.fullTank, it.premixRatio?.let { r -> "$r:1" }, it.oilMl, it.oilCost, it.station, it.notes))
+                    val ev = it.vehicleId in electric
+                    sb.appendLine(
+                        row(
+                            names[it.vehicleId], it.date, it.odometer, it.litres.takeIf { !ev }, it.pricePerLitre.takeIf { !ev }, it.total, it.fullTank,
+                            it.premixRatio?.let { r -> "$r:1" }, it.oilMl, it.oilCost, it.station, it.notes, it.litres.takeIf { ev }, it.pricePerLitre.takeIf { ev }, it.atHome,
+                        ),
+                    )
                 }
             }
             Log.SERVICES -> {

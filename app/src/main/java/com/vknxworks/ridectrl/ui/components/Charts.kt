@@ -98,6 +98,7 @@ fun TimeChart(
     val grid = CtrlColors.Outline
     val muted = CtrlColors.Muted
     val avgColor = CtrlColors.Text
+    val plate = CtrlColors.Surface.copy(alpha = 0.92f)
     val measurer = rememberTextMeasurer()
     val style = CtrlType.Data.copy(color = muted)
     val avgStyle = CtrlType.Data.copy(color = avgColor)
@@ -131,11 +132,6 @@ fun TimeChart(
                 avgColor.copy(alpha = 0.7f), Offset(left, ay), Offset(left + w, ay), 1.5.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
             )
-            if (averageLabel != null) {
-                val t = measurer.measure(averageLabel, avgStyle, maxLines = 1)
-                val ty = (ay - t.size.height - 2.dp.toPx()).coerceAtLeast(0f)
-                drawText(t, topLeft = Offset(left + w - t.size.width, ty))
-            }
         }
         if (sorted.size > 1) {
             val path = Path()
@@ -148,6 +144,20 @@ fun TimeChart(
         if (sorted.size > 1 && span > 0f) {
             val end = measurer.measure(dateLabel(sorted.last().first), style)
             drawText(end, topLeft = Offset(size.width - end.size.width, size.height - end.size.height))
+        }
+        // The average's label goes on last, on a plate in the card's colour, so the line and its dots never run
+        // through the letters.
+        if (average != null && averageLabel != null) {
+            val t = measurer.measure(averageLabel, avgStyle, maxLines = 1)
+            val padX = 6.dp.toPx()
+            val padY = 2.dp.toPx()
+            val tx = left + w - t.size.width - padX
+            val ty = (y(average) - t.size.height - padY * 2 - 2.dp.toPx()).coerceAtLeast(0f)
+            drawRoundRect(
+                plate, Offset(tx - padX, ty), androidx.compose.ui.geometry.Size(t.size.width + padX * 2, t.size.height + padY * 2),
+                androidx.compose.ui.geometry.CornerRadius(6.dp.toPx(), 6.dp.toPx()),
+            )
+            drawText(t, topLeft = Offset(tx, ty + padY))
         }
     }
 }

@@ -211,7 +211,7 @@
     <string name="fuel_fills">Pleins</string>
     <string name="fuel_full">Plein</string>
     <string name="fuel_partial">Partiel</string>
-    <string name="fuel_amount">Montant</string>
+    <string name="fuel_amount">Quantité</string>
     <string name="fuel_price_per">Prix par %1$s</string>
     <string name="fuel_total_paid">Total payé</string>
     <string name="fuel_full_tank">Plein complet</string>
@@ -471,10 +471,10 @@
     <string name="backup_sub">Un fichier avec tous les journaux et photos, ou du CSV pour les tableurs</string>
     <string name="backup_group">Sauvegarde</string>
     <string name="backup_footer">Enregistrée où vous le choisissez avec le sélecteur de fichiers d\'Android ; synchronisez-la avec votre propre serveur si vous le souhaitez. Elle contient vos journaux, photos et unités, jamais le code PIN du verrouillage. Une restauration remplace tout sur ce téléphone.</string>
-    <string name="backup_to_file">Sauvegarder dans un fichier</string>
-    <string name="backup_to_file_sub">%1$d véhicules, %2$d photos, en .zip</string>
-    <string name="backup_encrypted">Sauvegarde chiffrée</string>
-    <string name="backup_encrypted_sub">Protégée par un mot de passe (AES-256-GCM, PBKDF2). Recommandé : elle contient numéros de cadre, plaques et documents.</string>
+    <string name="backup_to_file">Sauvegarder sans mot de passe</string>
+    <string name="backup_to_file_sub">Un simple .zip que toute personne ayant le fichier peut ouvrir.</string>
+    <string name="backup_encrypted">Sauvegarder avec un mot de passe</string>
+    <string name="backup_encrypted_sub">Tous les véhicules, journaux et photos dans un fichier que seul votre mot de passe ouvre. Il contient numéros de cadre, plaques et documents.</string>
     <string name="backup_restore">Restaurer depuis un fichier</string>
     <string name="backup_restore_sub">Une sauvegarde .zip ou .ridectrl chiffrée</string>
     <string name="backup_saved">Sauvegarde enregistrée</string>
@@ -687,12 +687,12 @@
         <item quantity="other">Les %d sauvegardes les plus récentes</item>
     </plurals>
     <string name="auto_backup_encrypt">Chiffrer avec un mot de passe</string>
-    <string name="auto_backup_encrypt_sub">Les sauvegardes automatiques sont chiffrées comme une « Sauvegarde chiffrée ». Le mot de passe est conservé chiffré sur ce téléphone.</string>
+    <string name="auto_backup_encrypt_sub">Les sauvegardes automatiques sont protégées par un mot de passe, comme une sauvegarde faite à la main. Le mot de passe est conservé chiffré sur ce téléphone.</string>
     <string name="auto_backup_password_title">Mot de passe des sauvegardes automatiques</string>
     <string name="auto_backup_password_body">Au moins %1$d caractères. Il vous faut pour restaurer ces sauvegardes : notez-le en lieu sûr.</string>
     <string name="auto_backup_password_failed">Le mot de passe n\'a pas pu être enregistré de façon sûre sur ce téléphone. Les sauvegardes automatiques restent non chiffrées.</string>
     <string name="auto_backup_now">Sauvegarder maintenant</string>
-    <string name="auto_backup_footer">Le même fichier que « Sauvegarder dans un fichier », créé automatiquement pendant la nuit dans votre dossier. Seules les sauvegardes automatiques de RideCtrl (RideCtrl-auto-…) sont supprimées quand il y en a plus que vous n\'en gardez. Restaurez-en une avec Restaurer depuis un fichier.</string>
+    <string name="auto_backup_footer">Le même fichier qu’une sauvegarde faite à la main, créé automatiquement pendant la nuit dans votre dossier. Seules les sauvegardes automatiques de RideCtrl (RideCtrl-auto-…) sont supprimées quand il y en a plus que vous n\'en gardez. Restaurez-en une avec Restaurer depuis un fichier.</string>
     <string name="auto_backup_last">Dernière sauvegarde automatique : %1$s</string>
     <string name="auto_backup_never">Aucune sauvegarde automatique pour l\'instant.</string>
     <string name="auto_backup_problem_folder">Le dernier essai a échoué : le dossier n\'est plus accessible. Choisissez-le à nouveau.</string>
@@ -709,4 +709,51 @@
     <!-- Easter eggs -->
     <string name="egg_10k">🏆 Club des 10 000 km</string>
     <string name="egg_two_stroke">💨 Héros du deux-temps</string>
+
+    <!-- Electric vehicles, and bringing in a fuel log. -->
+    <string name="quick_charge">Recharge</string>
+    <string name="action_add_charge">Ajouter une recharge</string>
+    <string name="charge_title">Journal de recharge</string>
+    <string name="charge_edit">Modifier la recharge</string>
+    <string name="charge_empty_title">Pas encore de recharges</string>
+    <string name="charge_empty_body">Notez chaque recharge avec le compteur, les kWh et si la batterie était pleine. La consommation est calculée entre deux recharges complètes.</string>
+    <string name="charge_last_stat">Dernière mesure complète</string>
+    <string name="charge_cost_per_km_sub">Recharge uniquement</string>
+    <string name="charge_need_two_full">La consommation s\'affiche après deux recharges complètes avec le compteur renseigné.</string>
+    <string name="charge_list">Recharges</string>
+    <string name="charge_full">Recharge complète</string>
+    <string name="charge_full_sub">Seules les recharges complètes terminent une mesure de consommation</string>
+    <string name="charge_station">Borne</string>
+    <string name="charge_where">Où</string>
+    <string name="charge_not_said">Non précisé</string>
+    <string name="charge_home">À la maison</string>
+    <string name="charge_public">Publique</string>
+    <string name="report_charging">Recharge</string>
+    <string name="report_kwh">Énergie rechargée</string>
+    <string name="report_charging_cost">Coût de recharge</string>
+    <string name="csv_import_group">Reprendre un journal de carburant (CSV)</string>
+    <string name="csv_import">Importer des pleins depuis un fichier CSV</string>
+    <string name="csv_import_footer">Depuis une autre application ou un tableur. La première ligne doit nommer les colonnes : au moins une date et les litres (ou kWh) ; compteur, prix, total, plein complet, station et notes sont repris s\'ils sont présents. Vous voyez d\'abord ce qui sera ajouté, et les pleins que vous avez déjà sont ignorés.</string>
+    <string name="csv_import_unknown">Aucun plein trouvé : le fichier doit avoir une ligne nommant une colonne de date et une colonne de litres ou de kWh.</string>
+    <string name="csv_import_no_vehicle">Ajoutez d\'abord un véhicule.</string>
+    <string name="csv_import_title">Ajouter ces pleins ?</string>
+    <string name="csv_import_dates">Du %1$s au %2$s</string>
+    <string name="csv_import_already">Déjà dans le journal, ignorés : %1$d</string>
+    <string name="csv_import_unreadable">Sans date ou quantité, ignorés : %1$d</string>
+    <string name="csv_import_other">Véhicule absent de RideCtrl, ignorés : %1$d</string>
+    <string name="csv_import_by_name">Chaque ligne va au véhicule du même nom.</string>
+    <string name="csv_import_vehicle">Véhicule</string>
+    <string name="csv_import_price">La colonne de prix est</string>
+    <string name="csv_import_price_unit">Par litre</string>
+    <string name="csv_import_price_total">Le total</string>
+    <string name="csv_import_none">Rien de nouveau dans ce fichier.</string>
+    <string name="csv_import_confirm">Ajouter</string>
+    <plurals name="csv_import_done">
+        <item quantity="one">%1$d plein ajouté</item>
+        <item quantity="other">%1$d pleins ajoutés</item>
+    </plurals>
+    <plurals name="csv_import_count">
+        <item quantity="one">%1$d plein à ajouter</item>
+        <item quantity="other">%1$d pleins à ajouter</item>
+    </plurals>
 </resources>

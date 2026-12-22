@@ -237,6 +237,17 @@ fun AppData.fuelStats(vehicleId: String): FuelStats {
     )
 }
 
+/** What was charged at home and at public chargers: the kWh and the average price per kWh (null without prices). */
+data class ChargePlace(val kwh: Double, val perKwh: Double?)
+
+fun chargePlace(entries: List<FuelEntry>, home: Boolean): ChargePlace? {
+    val list = entries.filter { it.atHome == home }
+    if (list.isEmpty()) return null
+    val priced = list.filter { (it.total ?: it.pricePerLitre) != null }
+    val kwh = priced.sumOf { it.litres }
+    return ChargePlace(list.sumOf { it.litres }, if (kwh > 0) priced.sumOf { it.total ?: (it.pricePerLitre!! * it.litres) } / kwh else null)
+}
+
 /** Premix: millilitres of oil for [litres] of fuel at [ratio]:1, and the reverse. */
 fun oilFor(litres: Double, ratio: Double): Double = if (ratio > 0) litres * 1000.0 / ratio else 0.0
 fun fuelFor(oilMl: Double, ratio: Double): Double = oilMl * ratio / 1000.0

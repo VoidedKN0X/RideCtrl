@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.EvStation
 import androidx.compose.material.icons.outlined.LocalGasStation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,15 +35,18 @@ import com.vknxworks.ridectrl.R
 import com.vknxworks.ridectrl.container
 import com.vknxworks.ridectrl.data.EngineType
 import com.vknxworks.ridectrl.data.FuelEntry
+import com.vknxworks.ridectrl.data.chargePlace
 import com.vknxworks.ridectrl.data.currentKm
 import com.vknxworks.ridectrl.data.economyRange
 import com.vknxworks.ridectrl.data.fuelStats
+import com.vknxworks.ridectrl.data.isElectric
 import com.vknxworks.ridectrl.data.newId
 import com.vknxworks.ridectrl.data.oilFor
 import com.vknxworks.ridectrl.data.parseInt
 import com.vknxworks.ridectrl.data.parseNumber
 import com.vknxworks.ridectrl.data.today
 import com.vknxworks.ridectrl.ui.components.BarChart
+import com.vknxworks.ridectrl.ui.components.ChoiceInput
 import com.vknxworks.ridectrl.ui.components.CtrlCard
 import com.vknxworks.ridectrl.ui.components.CtrlSquareButton
 import com.vknxworks.ridectrl.ui.components.DateInput
@@ -72,8 +77,9 @@ fun FuelScreen(vehicleId: String) {
     val c = LocalContext.current.container
     val nav = LocalNavigator.current
     val data by c.logs.data.collectAsStateWithLifecycle()
-    val fmt = rememberFmt()
     val vehicle = data.vehicles.firstOrNull { it.id == vehicleId }
+    val ev = vehicle?.isElectric == true
+    val fmt = rememberFmt(ev)
     val entries = remember(data, vehicleId) {
         data.fuel.filter { it.vehicleId == vehicleId }.sortedWith(compareByDescending<FuelEntry> { it.date }.thenByDescending { it.odometer ?: 0.0 })
     }
@@ -81,18 +87,18 @@ fun FuelScreen(vehicleId: String) {
     var yearly by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenTopBar(stringResource(R.string.fuel_title)) {
+        ScreenTopBar(stringResource(if (ev) R.string.charge_title else R.string.fuel_title)) {
             if (vehicle?.engine == EngineType.TWO_STROKE_PREMIX) {
                 CtrlSquareButton(Icons.Outlined.Calculate, stringResource(R.string.premix_title), onClick = { nav.navigate(PremixRoute(vehicleId)) })
             }
-            CtrlSquareButton(Icons.Outlined.Add, stringResource(R.string.action_add_fuel), onClick = { nav.navigate(FuelEditRoute(vehicleId)) })
+            CtrlSquareButton(Icons.Outlined.Add, stringResource(if (ev) R.string.action_add_charge else R.string.action_add_fuel), onClick = { nav.navigate(FuelEditRoute(vehicleId)) })
         }
         if (entries.isEmpty()) {
             MessageView(
-                Icons.Outlined.LocalGasStation,
-                stringResource(R.string.fuel_empty_title),
-                stringResource(R.string.fuel_empty_body),
-                actionLabel = stringResource(R.string.action_add_fuel),
+                if (ev) Icons.Outlined.EvStation else Icons.Outlined.LocalGasStation,
+                stringResource(if (ev) R.string.charge_empty_title else R.string.fuel_empty_title),
+                stringResource(if (ev) R.string.charge_empty_body else R.string.fuel_empty_body),
+                actionLabel = stringResource(if (ev) R.string.action_add_charge else R.string.action_add_fuel),
                 onAction = { nav.navigate(FuelEditRoute(vehicleId)) },
             )
             return@Column
@@ -101,7 +107,7 @@ fun FuelScreen(vehicleId: String) {
             item {
                 StatRow(
                     { m -> StatTile(stringResource(R.string.stat_consumption), fmt.consumption(stats.avgPer100), m, sub = fmt.economy(stats.avgPer100)) },
-                    { m -> StatTile(stringResource(R.string.fuel_last_fill_stat), fmt.consumption(stats.lastPer100), m, sub = fmt.economy(stats.lastPer100)) },
+                    { m -> StatTile(stringResource(if (ev) R.string.charge_last_stat else R.string.fuel_last_fill_stat), fmt.consumption(stats.lastPer100), m, sub = fmt.economy(stats.lastPer100)) },
                 )
                 if (stats.segments.size >= 2) {
                     val range = economyRange(stats.segments)!!
@@ -111,12 +117,20 @@ fun FuelScreen(vehicleId: String) {
                     )
                 }
                 StatRow(
-                    { m -> StatTile(stringResource(R.string.stat_cost_per_km), fmt.moneyPerDistance(stats.costPerKm), m, sub = stringResource(R.string.fuel_cost_per_km_sub)) },
+                    { m -> StatTile(stringResource(R.string.stat_cost_per_km), fmt.moneyPerDistance(stats.costPerKm), m, sub = stringResource(if (ev) R.string.charge_cost_per_km_sub else R.string.fuel_cost_per_km_sub)) },
                     { m -> StatTile(stringResource(R.string.fuel_total), fmt.money(stats.totalCost), m, sub = fmt.volume(stats.totalLitres, 1)) },
                 )
+                if (ev) {
+                    val home = chargePlace(entries, home = true)
+                    val out = chargePlace(entries, home = false)
+                    if (home != null || out != null) StatRow(
+                        { m -> StatTile(stringResource(R.string.charge_home), fmt.moneyPerVolume(home?.perKwh), m, sub = home?.let { fmt.volume(it.kwh, 1) }) },
+                        { m -> StatTile(stringResource(R.string.charge_public), fmt.moneyPerVolume(out?.perKwh), m, sub = out?.let { fmt.volume(it.kwh, 1) }) },
+                    )
+                }
                 if (stats.segments.isEmpty()) {
                     Text(
-                        stringResource(R.string.fuel_need_two_full),
+                        stringResource(if (ev) R.string.charge_need_two_full else R.string.fuel_need_two_full),
                         style = MaterialTheme.typography.bodySmall,
                         color = CtrlColors.Muted,
                         modifier = Modifier.padding(horizontal = Gutter, vertical = 6.dp),
@@ -147,7 +161,7 @@ fun FuelScreen(vehicleId: String) {
                 }
             }
             item {
-                Group(stringResource(R.string.fuel_fills)) {
+                Group(stringResource(if (ev) R.string.charge_list else R.string.fuel_fills)) {
                     entries.forEach { e ->
                         EntryRow(
                             title = listOfNotNull(fmt.date(e.date), e.station.ifBlank { null }).joinToString(" · "),
@@ -155,6 +169,7 @@ fun FuelScreen(vehicleId: String) {
                                 e.odometer?.let { fmt.distance(it) },
                                 if (e.fullTank) stringResource(R.string.fuel_full) else stringResource(R.string.fuel_partial),
                                 e.premixRatio?.let { "$it:1" },
+                                e.atHome?.let { stringResource(if (it) R.string.charge_home else R.string.charge_public) },
                             ).joinToString(" · "),
                             value = listOfNotNull(fmt.volume(e.litres), e.total?.let { fmt.money(it) }).joinToString("\n"),
                             onClick = { nav.navigate(FuelEditRoute(vehicleId, e.id)) },
@@ -174,9 +189,10 @@ fun FuelScreen(vehicleId: String) {
 fun FuelEditScreen(vehicleId: String, id: String?) {
     val c = LocalContext.current.container
     val nav = LocalNavigator.current
-    val fmt = rememberFmt()
     val data = c.logs.data.value
     val vehicle = data.vehicles.firstOrNull { it.id == vehicleId }
+    val ev = vehicle?.isElectric == true
+    val fmt = rememberFmt(ev)
     val old = remember(id) { data.fuel.firstOrNull { it.id == id } }
     val premix = vehicle?.engine == EngineType.TWO_STROKE_PREMIX
 
@@ -191,6 +207,7 @@ fun FuelEditScreen(vehicleId: String, id: String?) {
     var ratio by rememberSaveable { mutableStateOf((old?.premixRatio ?: if (old == null && premix) vehicle?.premixRatio else null)?.toString() ?: "") }
     var oilCost by rememberSaveable { mutableStateOf(fmt.moneyInput(old?.oilCost)) }
     var notes by rememberSaveable { mutableStateOf(old?.notes ?: "") }
+    var atHome by rememberSaveable { mutableStateOf(old?.atHome) }
     // Which of price/total the user typed last; the other one follows.
     var lastTyped by rememberSaveable { mutableStateOf(if (old != null && old.total != null && old.pricePerLitre == null) "total" else "price") }
 
@@ -207,7 +224,7 @@ fun FuelEditScreen(vehicleId: String, id: String?) {
     val canSave = l != null && l > 0 && (odo.isBlank() || odoKm != null)
 
     FormScreen(
-        title = stringResource(if (old == null) R.string.action_add_fuel else R.string.fuel_edit),
+        title = stringResource(if (old == null) (if (ev) R.string.action_add_charge else R.string.action_add_fuel) else if (ev) R.string.charge_edit else R.string.fuel_edit),
         canSave = canSave,
         onSave = {
             val finalTotal = totalV.takeIf { lastTyped == "total" } ?: shownTotal
@@ -227,6 +244,7 @@ fun FuelEditScreen(vehicleId: String, id: String?) {
                 oilMl = r?.let { oilFor(l, it.toDouble()) },
                 oilCost = parseNumber(oilCost),
                 notes = notes.trim(),
+                atHome = atHome,
             )
             c.logs.update { d -> d.copy(fuel = if (old == null) d.fuel + entry else d.fuel.map { if (it.id == entry.id) entry else it }) }
             nav.back()
@@ -236,15 +254,27 @@ fun FuelEditScreen(vehicleId: String, id: String?) {
         DateInput(stringResource(R.string.date), date, { if (it != null) date = it })
         NumberInput(stringResource(R.string.vehicle_odometer), odo, { odo = it }, suffix = fmt.distanceUnit, placeholder = current?.let { fmt.distanceInput(it) })
         if (goesBack) FieldNote(stringResource(R.string.odo_goes_back_warning, fmt.distance(current)))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NumberInput(stringResource(R.string.fuel_amount), litres, { litres = it }, Modifier.weight(1f), suffix = fmt.volumeUnit)
+        val amountField: @Composable (Modifier) -> Unit = { m ->
+            NumberInput(stringResource(R.string.fuel_amount), litres, { litres = it }, m, suffix = fmt.volumeUnit)
+        }
+        val priceField: @Composable (Modifier) -> Unit = { m ->
             NumberInput(
                 stringResource(R.string.fuel_price_per, fmt.volumeUnit),
                 if (lastTyped == "total" && shownPrice != null) fmt.plain(shownPrice, 3) else price,
                 { price = it; lastTyped = "price" },
-                Modifier.weight(1f),
+                m,
                 suffix = fmt.currencySymbol,
             )
+        }
+        // Side by side; below each other with very large text, where half a line breaks "Quantité" in two.
+        if (LocalDensity.current.fontScale > 1.5f) {
+            amountField(Modifier.fillMaxWidth())
+            priceField(Modifier.fillMaxWidth())
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                amountField(Modifier.weight(1f))
+                priceField(Modifier.weight(1f))
+            }
         }
         NumberInput(
             stringResource(R.string.fuel_total_paid),
@@ -252,8 +282,15 @@ fun FuelEditScreen(vehicleId: String, id: String?) {
             { total = it; lastTyped = "total" },
             suffix = fmt.currencySymbol,
         )
-        SwitchInput(stringResource(R.string.fuel_full_tank), full, stringResource(R.string.fuel_full_tank_sub)) { full = it }
-        TextInput(stringResource(R.string.fuel_station), station, { station = it.take(60) }, words = true)
+        SwitchInput(stringResource(if (ev) R.string.charge_full else R.string.fuel_full_tank), full, stringResource(if (ev) R.string.charge_full_sub else R.string.fuel_full_tank_sub)) { full = it }
+        if (ev) {
+            ChoiceInput(
+                stringResource(R.string.charge_where),
+                listOf(null to stringResource(R.string.charge_not_said), true to stringResource(R.string.charge_home), false to stringResource(R.string.charge_public)),
+                atHome,
+            ) { atHome = it }
+        }
+        TextInput(stringResource(if (ev) R.string.charge_station else R.string.fuel_station), station, { station = it.take(60) }, words = true)
         if (premix || old?.premixRatio != null) {
             FieldHeading(stringResource(R.string.premix_title))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
