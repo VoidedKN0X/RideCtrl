@@ -116,14 +116,6 @@ class PhotoStore(private val context: Context, private val keys: DataKeyStore) {
         }
     }
 
-    /** Deletes every photo ("Forgot PIN?"). */
-    fun deleteAll() {
-        synchronized(lock) {
-            dir.listFiles()?.forEach { it.delete() }
-            cache.evictAll()
-        }
-    }
-
     /** Deletes every photo file except [keep] (after a restore). */
     fun deleteExcept(keep: Set<String>) {
         synchronized(lock) {

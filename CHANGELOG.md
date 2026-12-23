@@ -4,6 +4,13 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.1 (2026-12-23)
+
+Checked on a test phone (Galaxy S9, Android 16) with a test build of this version and made-up vehicles: the update over 0.15.0 keeps the vehicle and the PIN; a reset that was cut off right after confirming is finished at the next start, with the vehicle gone and the lock off; a normal reset; opening a vehicle with a tap and a long press; 0 ms of processor time in 15 s at rest and 10 ms in 40 s in the background. What happens when something can't be deleted is checked by automatic tests only.
+
+### Security
+- **"Forgot PIN?" can no longer be cut off halfway.** The app now first writes down that a reset was started, then starts again, deletes everything and takes the lock off as the very last step. If the app is closed, crashes or the phone goes off in between, the next start finishes the reset before anything is shown. Before, closing the app in the middle could leave part of your vehicles or photos on the phone. If something can not be deleted, the lock stays on and the app says so.
+
 ## v0.15.0 (2026-12-22)
 
 Checked on a phone before this release was published: the Garage, a vehicle's page, the fuel log with its chart, Tools and Backup and export in dark and light, large text, landscape and four languages; the update from 0.14.3 with a vehicle; the password question after picking a backup folder; the import of a CSV file; and the new charge form.

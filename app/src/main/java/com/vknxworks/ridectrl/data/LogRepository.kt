@@ -75,7 +75,7 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
         runCatching { onChanged(next) }
     }
 
-    /** Replaces everything (restore from a backup, or "forgot PIN"). */
+    /** Replaces everything (restore from a backup). */
     fun replaceAll(data: AppData) = update { data }
 
     private fun persist(snapshot: AppData) {

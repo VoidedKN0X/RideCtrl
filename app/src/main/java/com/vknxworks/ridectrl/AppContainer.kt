@@ -1,14 +1,13 @@
 package com.vknxworks.ridectrl
 
 import android.content.Context
-import com.vknxworks.ridectrl.data.AppData
 import com.vknxworks.ridectrl.data.LogRepository
 import com.vknxworks.ridectrl.data.PhotoStore
 import com.vknxworks.ridectrl.data.crypto.DataKeyStore
 import com.vknxworks.ridectrl.data.crypto.KeystoreWrapper
+import com.vknxworks.ridectrl.data.lock.LockReset
 import com.vknxworks.ridectrl.data.lock.LockVault
 import com.vknxworks.ridectrl.reminders.Reminders
-import com.vknxworks.ridectrl.data.settings.AppSettings
 import com.vknxworks.ridectrl.data.settings.SettingsRepository
 import com.vknxworks.ridectrl.ui.lock.AppLock
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -82,20 +81,11 @@ class AppContainer(val context: Context) {
     }
 
     /**
-     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so every
-     * log, photo and setting on the phone is deleted and the lock turned off.
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so every log, photo and
+     * setting on the phone is deleted and the lock turned off.
+     * Started here, finished by the next start of the app ([LockReset]).
      */
-    suspend fun forgetEverything() {
-        // Logs that couldn't even be opened go too (the file is deleted, not set aside).
-        logs.startEmpty(keep = false)
-        logs.replaceAll(AppData())
-        withContext(Dispatchers.IO) { photos.deleteAll() }
-        com.vknxworks.ridectrl.backup.AutoBackup.clearPassword(context)
-        settings.update { AppSettings() }
-        runCatching { com.vknxworks.ridectrl.backup.AutoBackup.schedule(context) }
-        vault.disable()
-        AppLock.markUnlocked()
-    }
+    fun forgetEverything() = LockReset.start(appScope, context, vault)
 
     fun onLocked() {
         vault.close()

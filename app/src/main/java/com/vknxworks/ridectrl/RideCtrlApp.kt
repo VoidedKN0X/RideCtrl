@@ -12,9 +12,16 @@ class RideCtrlApp : Application() {
     lateinit var container: AppContainer
         private set
 
+    /** "Forgot PIN?" is finished here, before Android starts anything else of the app. */
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(base)
+        com.vknxworks.ridectrl.data.lock.LockReset.finish(this)
+    }
+
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        com.vknxworks.ridectrl.data.lock.LockReset.tellIfFailed(this)
         // Reminders: the notification channel, and the next daily check (also after an update).
         Reminders.createChannel(this)
         container.appScope.launch { runCatching { Reminders.schedule(this@RideCtrlApp) } }

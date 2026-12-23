@@ -66,6 +66,7 @@
     <string name="lock_forgot">PIN vergessen?</string>
     <string name="lock_forgot_title">PIN vergessen?</string>
     <string name="lock_forgot_body">Die PIN kann nicht wiederhergestellt werden. RideCtrl löscht alle Fahrzeuge, Protokolle, Fotos und Einstellungen auf diesem Smartphone und schaltet die App-Sperre aus. Wenn du in eine Datei gesichert hast, kannst du danach alles daraus wiederherstellen. Wenn dein Smartphone eine Displaysperre hat, bestätigst du zuerst damit.</string>
+    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von RideCtrl in den Android-Einstellungen.</string>
     <string name="lock_forgot_confirm">Alles löschen und zurücksetzen</string>
     <string name="lock_reset_prompt_title">App-Sperre von RideCtrl zurücksetzen</string>
     <string name="lock_reset_prompt_subtitle">Bestätige mit der Displaysperre deines Smartphones, dass du es bist</string>
