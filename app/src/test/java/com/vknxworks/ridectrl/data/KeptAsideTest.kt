@@ -72,7 +72,8 @@ class KeptAsideTest {
 
     private fun LogRepository.add(id: String) {
         update { it.copy(vehicles = it.vehicles + Vehicle(id = id, name = "Bike $id")) }
-        until { runCatching { readSaved() }.getOrNull()?.vehicles?.any { v -> v.id == id } == true }
+        // In its place, not only written out: the next start would otherwise save beside this one.
+        until { log.exists() && runCatching { readSaved() }.getOrNull()?.vehicles?.any { v -> v.id == id } == true }
     }
 
     private fun LogRepository.ids() = data.value.vehicles.map { it.id }.toSet()
@@ -204,7 +205,7 @@ class KeptAsideTest {
         tmp.writeBytes(tmp.readBytes().dropLast(5).toByteArray())
         val r = start()
         assertFalse(r.unreadable.value)
-        assertEquals("the half one is kept", 1, asides().size)
+        assertEquals("the half one is kept", 1, dir.list()!!.count { it.startsWith("data.json.cutoff-") })
     }
 
     @Test fun damagedLogsStayAsTheyAre() {
@@ -214,5 +215,84 @@ class KeptAsideTest {
             assertTrue(start().unreadable.value)
             assertArrayEquals(bad, log.readBytes())
         }
+    }
+
+    // A save that was written out and couldn't take its place (a storage fault). A folder nothing can be renamed in imitates it.
+
+    private fun stuck(folder: File, what: () -> Unit) {
+        assertTrue(folder.setWritable(false))
+        try { what() } finally { folder.setWritable(true) }
+    }
+
+    @Test fun theOnlyCopyIsNeverWrittenOver() {
+        start().add("a")
+        val tmp = File(dir, "data.json.tmp")
+        val r = start()
+        assertTrue(log.renameTo(tmp))
+        val only = tmp.readBytes()
+        stuck(dir) {
+            r.update { it.copy(vehicles = it.vehicles + Vehicle(id = "b", name = "Bike b")) }
+            Thread.sleep(150)
+            assertArrayEquals(only, tmp.readBytes())
+            val again = start()
+            assertTrue("not an empty garage", again.unreadable.value)
+            assertArrayEquals(only, tmp.readBytes())
+        }
+        assertEquals(setOf("a"), start().ids())
+        assertTrue(log.exists() && !tmp.exists())
+    }
+
+    @Test fun aFirstSaveThatWasCutOffIsNotTakenForOldLogs() {
+        start().add("a")
+        assertTrue(log.delete())
+        File(dir, "data.json.tmp").writeBytes("RIDECTRL-REST1".toByteArray() + ByteArray(5))
+        val r = start()
+        assertFalse(r.unreadable.value)
+        assertEquals(1, dir.list()!!.count { it.startsWith("data.json.cutoff-") })
+        assertFalse(LogRepository.hasAside(dir))
+        assertEquals(setOf("old1.jpg", "old2.jpg"), unneeded())
+    }
+
+    @Test fun stoppedBetweenTheNewKeyAndSettingTheLogsAside() {
+        start().add("a")
+        phone.kill()
+        assertTrue(DataKeyStore(dir, phone).startNew() != null)
+        assertTrue(start().unreadable.value)
+        phone.dead.clear()
+        assertEquals(setOf("a"), start().ids())
+        // From now on with the key of today: the old one may go.
+        dir.listFiles()!!.filter { it.name.startsWith("data.key") && ".unreadable" in it.name }.forEach { it.delete() }
+        assertEquals(setOf("a"), start().ids())
+    }
+
+    @Test fun theOnlyCopyOfAPhotoIsPutBackAndNotCleanedUp() {
+        for (left in listOf("new.jpg.seal.tmp", "new.jpg.tmp")) {
+            assertTrue(File(photos, "new.jpg").renameTo(File(photos, left)))
+            assertFalse(left, left in unneeded())
+            stuck(photos) { assertFalse(PhotoStore.recover(photos, "new.jpg") { true }) }
+            assertTrue(PhotoStore.recover(photos, "new.jpg") { true })
+            assertEquals("new.jpg", File(photos, "new.jpg").readText())
+        }
+        File(photos, "new.jpg.seal.tmp").writeText("cut off")
+        File(photos, "gone.jpg.tmp").writeText("x")
+        assertTrue(PhotoStore.recover(photos, "new.jpg") { true })
+        assertEquals("the photo that is there counts", "new.jpg", File(photos, "new.jpg").readText())
+        assertEquals("what is left over goes", setOf("old1.jpg", "old2.jpg", "new.jpg.seal.tmp", "gone.jpg.tmp"), unneeded())
+    }
+
+    @Test fun encryptedBackupsAreNotForgottenWithThePassword() {
+        var remembered = false
+        fun on() = com.vknxworks.ridectrl.backup.AutoBackup.encrypted(dir, remembered) { remembered = true }
+        assertFalse("never switched on", on() || remembered)
+        // An update with encryption on: only the file says so.
+        val pw = File(dir, "backup.pw").apply { writeText("x") }
+        assertTrue(on() && remembered)
+        // The file is lost: still on, so no backup without a password.
+        assertTrue(pw.delete())
+        assertTrue(on())
+        // Only the copy that was being written is there.
+        remembered = false
+        File(dir, "backup.pw.tmp").writeText("x")
+        assertTrue(on() && remembered)
     }
 }

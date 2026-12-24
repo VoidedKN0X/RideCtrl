@@ -15,6 +15,7 @@ import android.provider.DocumentsContract
 import com.vknxworks.ridectrl.container
 import com.vknxworks.ridectrl.data.BackupFile
 import com.vknxworks.ridectrl.data.crypto.SealedFile
+import com.vknxworks.ridectrl.data.crypto.finishSave
 import com.vknxworks.ridectrl.data.settings.AutoBackupEvery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +43,8 @@ object AutoBackup {
     private const val KEY_LAST = "last_ok"
     private const val KEY_LAST_TRY = "last_try"
     private const val KEY_LAST_ERROR = "last_error"
+    /** Encryption was switched on: remembered apart from the password's file, so losing that never means "not encrypted". */
+    private const val KEY_ENCRYPTED = "encrypted"
     private const val PASSWORD_FILE = "backup.pw"
     private const val RUN_HOUR = 3
     /** Our own file names: "RideCtrl-auto-2026-11-21-0330.zip" or ".ridectrl". Only these are ever removed. */
@@ -212,7 +215,29 @@ object AutoBackup {
 
     private fun passwordFile(context: Context) = File(context.filesDir, PASSWORD_FILE)
 
-    fun hasPassword(context: Context): Boolean = passwordFile(context).exists()
+    private fun passwordTmp(context: Context) = File(context.filesDir, "$PASSWORD_FILE.tmp")
+
+    /**
+     * Automatic backups are encrypted: that was switched on, also when the password can't be opened or is gone. Without
+     * it no backup is made ([Problem.NO_PASSWORD]), and never an unencrypted one.
+     */
+    fun hasPassword(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return encrypted(context.filesDir, prefs.getBoolean(KEY_ENCRYPTED, false)) { prefs.edit().putBoolean(KEY_ENCRYPTED, true).commit() }
+    }
+
+    /** Encryption is on: [remembered], or a password's file is there (from before it was remembered: [remember] it now). */
+    internal fun encrypted(dir: File, remembered: Boolean, remember: () -> Unit): Boolean {
+        if (remembered) return true
+        val there = File(dir, PASSWORD_FILE).exists() || File(dir, "$PASSWORD_FILE.tmp").exists()
+        if (there) remember()
+        return there
+    }
+
+    /** Puts a password that was saved and never took its place there. False: that didn't work. */
+    private fun finishPassword(context: Context): Boolean = finishSave(passwordFile(context), passwordTmp(context)) { f ->
+        runCatching { com.vknxworks.ridectrl.data.LogRepository.openSealed(context.container.dataKey, f.readBytes(), older = true) }.getOrNull()?.also { it.fill(0) } != null
+    }
 
     /** Saves the password for encrypted automatic backups, sealed with the data key. False when there's no data key. */
     fun setPassword(context: Context, password: CharArray): Boolean {
@@ -221,7 +246,15 @@ object AutoBackup {
         val plain = String(password).toByteArray(Charsets.UTF_8)
         return try {
             val sealed = SealedFile.sealChecked(key, plain) ?: return false
-            SealedFile.writeAtomic(passwordFile(context), File(context.filesDir, "$PASSWORD_FILE.tmp"), sealed)
+            if (!finishPassword(context)) return false
+            try {
+                SealedFile.writeAtomic(passwordFile(context), passwordTmp(context), sealed)
+            } catch (e: Exception) {
+                // You are told it wasn't saved: the one from before counts, if there was one.
+                passwordTmp(context).delete()
+                throw e
+            }
+            hasPassword(context)
             true
         } catch (e: Exception) {
             false
@@ -232,9 +265,12 @@ object AutoBackup {
 
     fun clearPassword(context: Context) {
         runCatching { passwordFile(context).delete() }
+        runCatching { passwordTmp(context).delete() }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENCRYPTED, false).commit()
     }
 
     private fun readPassword(context: Context): CharArray? = try {
+        finishPassword(context)
         val bytes = passwordFile(context).readBytes()
         val plain = if (SealedFile.isSealed(bytes)) com.vknxworks.ridectrl.data.LogRepository.openSealed(context.container.dataKey, bytes, older = true) else null
         plain?.let { p -> String(p, Charsets.UTF_8).toCharArray().also { p.fill(0) } }

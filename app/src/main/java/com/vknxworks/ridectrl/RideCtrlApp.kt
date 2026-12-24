@@ -28,6 +28,8 @@ class RideCtrlApp : Application() {
         container.appScope.launch { runCatching { com.vknxworks.ridectrl.backup.AutoBackup.schedule(this@RideCtrlApp) } }
         // A camera photo left in the cache by a capture that was cut off a while ago: the original isn't sealed, so it goes.
         container.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { container.photos.clearStaleCaptures() } }
+        // Remembers that automatic backups are encrypted, from before that was remembered.
+        container.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.vknxworks.ridectrl.backup.AutoBackup.hasPassword(this@RideCtrlApp) } }
         // The app lock: locks after the chosen time away ("Lock again").
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {

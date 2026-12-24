@@ -4,6 +4,14 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.4 (2026-12-24)
+
+Checked on a test phone (Galaxy S9) with test builds of 0.15.3 and this version, a made-up vehicle with a photo, and a test folder, without a crash. With the password's file missing and only a copy still being saved there, 0.15.3 wrote an automatic backup without encryption. After the update the vehicle, the photo and the password were still there; in the same situation the backup was encrypted, and with no usable password no backup was made and the page said so. A new password, and switching encryption off, worked as before. A photo of which only the copy being saved was left came back by itself. The missing files were made by hand: a phone that really can't finish a save was only imitated in the automatic tests.
+
+### Fixed
+- **Encrypted automatic backups can't become unencrypted any more.** RideCtrl saw from the file with the password whether to encrypt. If that file was lost, for example because the phone couldn't finish saving it, the next automatic backup was written without encryption. RideCtrl now remembers your choice apart from the password. When the password is missing it makes no backup, and says so in "Backup and export".
+- **A save the phone couldn't finish no longer costs what was there:** the log, a photo or the backup password. What was already written is picked up at the next start.
+
 ## v0.15.3 (2026-12-24)
 
 Some phones no longer give apps the keys they keep in the phone's separate security chip after a system update. 0.15.2 made sure that nothing is deleted then; this version also keeps RideCtrl working on such a phone.

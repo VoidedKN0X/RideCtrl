@@ -2,6 +2,7 @@ package com.vknxworks.ridectrl.data
 
 import com.vknxworks.ridectrl.data.crypto.DataKeyStore
 import com.vknxworks.ridectrl.data.crypto.SealedFile
+import com.vknxworks.ridectrl.data.crypto.finishSave
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -97,7 +98,7 @@ class LogRepository(
         val back = asides(dir).mapNotNull { f -> read(f, older = true)?.let { f to it } }
         val all = back.fold(own) { now, (_, more) -> now.with(more) }
         _data.value = all
-        if (back.isNotEmpty() || file.exists() && !SealedFile.isSealed(file)) {
+        if (back.isNotEmpty() || file.exists() && !isCurrent()) {
             if (save(all) && back.isNotEmpty() && read(file) == all) back.forEach { (f, _) -> f.delete() }
         }
         _unreadable.value = false
@@ -107,13 +108,20 @@ class LogRepository(
 
     /** The logs from the file, an empty garage when there never were any, or null when they can't be opened. */
     private fun readOwn(): AppData? {
-        if (file.exists()) return read(file)
+        // Also with an earlier key: the app can have ended between making a new one and keeping this file aside.
+        if (file.exists()) return read(file, older = true)
         if (!tmp.exists()) return AppData()
         // The app died after writing a save and before it took the file's place: it is the newest copy.
-        read(tmp)?.let { if (tmp.renameTo(file)) return it }
+        read(tmp, older = true)?.let { if (tmp.renameTo(file)) return it }
         // The key works and this doesn't open: a first save that was cut off halfway. Kept, but nothing to wait for.
-        return if (keys.get(create = false) != null && setAside(tmp)) AppData() else null
+        return if (keys.get(create = false) != null && setAside(tmp, CUT_OFF)) AppData() else null
     }
+
+    /** The file is encrypted, with the data key of today. */
+    private fun isCurrent(): Boolean = runCatching {
+        val bytes = file.readBytes()
+        SealedFile.isSealed(bytes) && openSealed(keys, bytes, older = false) != null
+    }.getOrDefault(false)
 
     fun update(transform: (AppData) -> AppData) {
         // Never over logs that couldn't be opened: they stay on disk until they open again or are given up.
@@ -162,6 +170,8 @@ class LogRepository(
     private fun save(all: AppData): Boolean = runCatching {
         val plain = dataJson.encodeToString(AppData.serializer(), all).toByteArray(Charsets.UTF_8)
         val sealed = keyToSave(keys)?.let { SealedFile.sealChecked(it, plain) } ?: return false
+        // An earlier save that is still the only copy is never written over.
+        if (!finishSave(file, tmp) { read(it, older = true) != null }) return false
         SealedFile.writeAtomic(file, tmp, sealed)
         true
     }.getOrDefault(false)
@@ -198,10 +208,10 @@ class LogRepository(
     }
 
     /** Moves [from] out of the way under a name of its own, never over an earlier one. */
-    private fun setAside(from: File): Boolean {
+    private fun setAside(from: File, name: String = ASIDE): Boolean {
         var time = System.currentTimeMillis()
-        while (File(dir, "$ASIDE-$time").exists()) time++
-        return from.renameTo(File(dir, "$ASIDE-$time"))
+        while (File(dir, "$name-$time").exists()) time++
+        return from.renameTo(File(dir, "$name-$time"))
     }
 
     /** The logs in [from], or null when it can't be opened or doesn't read as logs. With [older] earlier data keys are tried too. */
@@ -215,9 +225,11 @@ class LogRepository(
         private const val FILE = "data.json"
         private const val TMP = "data.json.tmp"
         private const val ASIDE = "data.json.unreadable"
+        /** A first save that was cut off halfway. Tried again at each start, but there was never more of it. */
+        private const val CUT_OFF = "data.json.cutoff"
 
         /** Logs that were kept aside, under every name RideCtrl has given them. */
-        private fun asides(dir: File): List<File> = dir.listFiles().orEmpty().filter { it.name.startsWith(ASIDE) }.sortedByDescending { it.name }
+        private fun asides(dir: File): List<File> = dir.listFiles().orEmpty().filter { it.name.startsWith(ASIDE) || it.name.startsWith(CUT_OFF) }.sortedByDescending { it.name }
 
         /** Logs that couldn't be opened are kept aside in [dir]. When that can't be told: yes. */
         internal fun hasAside(dir: File?): Boolean = dir?.list()?.any { it.startsWith(ASIDE) } ?: true
