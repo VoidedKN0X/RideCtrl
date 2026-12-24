@@ -20,6 +20,7 @@ Checked on a test phone (Galaxy S9, Android 16) with test builds of 0.15.1 and t
 
 ### Good to know
 - What was encrypted with a key the phone really lost can't be opened by any version of RideCtrl. It is kept in case the key comes back; if you have a backup, you can restore it.
+- After Start empty, when the phone's secure storage gives RideCtrl no key at that moment, the new log and photos are saved without encryption until it does, as in earlier versions. The next version is meant to change that.
 
 ## v0.15.1 (2026-12-23)
 
