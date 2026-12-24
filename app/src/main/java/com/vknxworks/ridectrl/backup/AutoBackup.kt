@@ -173,7 +173,8 @@ object AutoBackup {
             runCatching { DocumentsContract.deleteDocument(resolver, doc) }
             return Problem.WRITE_FAILED
         }
-        prune(context, tree, keep)
+        // After an empty start the older backups may be the only copy of the logs from before: none goes while those are kept aside.
+        if (!com.vknxworks.ridectrl.data.LogRepository.hasAside(context.filesDir)) prune(context, tree, keep)
         return null
     }
 
@@ -215,7 +216,8 @@ object AutoBackup {
 
     /** Saves the password for encrypted automatic backups, sealed with the data key. False when there's no data key. */
     fun setPassword(context: Context, password: CharArray): Boolean {
-        val key = context.container.dataKey.get(create = true) ?: return false
+        if (context.container.logs.unreadable.value) return false
+        val key = com.vknxworks.ridectrl.data.LogRepository.keyToSave(context.container.dataKey) ?: return false
         val plain = String(password).toByteArray(Charsets.UTF_8)
         return try {
             val sealed = SealedFile.sealChecked(key, plain) ?: return false
@@ -233,9 +235,8 @@ object AutoBackup {
     }
 
     private fun readPassword(context: Context): CharArray? = try {
-        val key = context.container.dataKey.get(create = false)
         val bytes = passwordFile(context).readBytes()
-        val plain = if (SealedFile.isSealed(bytes)) key?.let { SealedFile.open(it, bytes) } else null
+        val plain = if (SealedFile.isSealed(bytes)) com.vknxworks.ridectrl.data.LogRepository.openSealed(context.container.dataKey, bytes, older = true) else null
         plain?.let { p -> String(p, Charsets.UTF_8).toCharArray().also { p.fill(0) } }
     } catch (e: Exception) {
         null

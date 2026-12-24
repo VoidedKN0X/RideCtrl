@@ -128,6 +128,7 @@ private fun UnreadableLogs() {
     val logs = LocalContext.current.container.logs
     val scope = rememberCoroutineScope()
     var confirm by remember { mutableStateOf(false) }
+    val mayStartEmpty by logs.mayStartEmpty.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         MessageView(
             Icons.Outlined.Lock,
@@ -136,7 +137,8 @@ private fun UnreadableLogs() {
             actionLabel = stringResource(R.string.unreadable_retry),
             onAction = { logs.retry() },
         )
-        TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
+        // Not while the secure storage is only busy: then trying again may be all it takes.
+        if (mayStartEmpty) TextButton(onClick = { confirm = true }, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp)) {
             Text(stringResource(R.string.unreadable_start_empty), color = CtrlColors.Muted)
         }
     }
@@ -148,7 +150,7 @@ private fun UnreadableLogs() {
             onDismiss = { confirm = false },
         ) {
             confirm = false
-            scope.launch { logs.startEmpty(keep = true) }
+            scope.launch { logs.startEmpty() }
         }
     }
 }

@@ -20,9 +20,11 @@ import com.vknxworks.ridectrl.data.state
 import com.vknxworks.ridectrl.data.daysLeft
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import com.vknxworks.ridectrl.data.AppData
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -39,6 +41,23 @@ object Reminders {
     private const val ACTION_CHECK = "com.vknxworks.ridectrl.CHECK_REMINDERS"
     private const val PREFS = "reminders_sent"
     private const val CHECK_HOUR = 9
+
+    private const val UNREADABLE = "unreadable"
+
+    /** The logs are open again: "Can't open your logs" goes. */
+    fun readable(context: Context) {
+        context.getSystemService(NotificationManager::class.java)?.cancel(UNREADABLE, 1)
+    }
+
+    /** The saved logs, after a moment for a phone that is busy (a receiver only gets a few seconds); null: they can't be opened. */
+    private suspend fun saved(context: Context): AppData? {
+        val logs = context.container.logs
+        withTimeoutOrNull(6_000) {
+            logs.ready.first { it }
+            logs.unreadable.first { !it }
+        }
+        return logs.data.value.takeIf { logs.ready.value && !logs.unreadable.value }
+    }
 
     fun createChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
@@ -82,7 +101,17 @@ object Reminders {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return@withLock
         createChannel(context)
         // Saved logs that can't be opened: nothing to check (and nothing already sent is forgotten).
-        val data = current ?: context.container.logs.readSaved() ?: return@withLock
+        val data = current ?: saved(context)
+        if (data == null) {
+            val open = PendingIntent.getActivity(context, 3, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
+            val body = context.getString(R.string.unreadable_notify)
+            nm.notify(
+                UNREADABLE, 1,
+                Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_stat_ride).setContentTitle(context.getString(R.string.unreadable_title)).setContentText(body)
+                    .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true).build(),
+            )
+            return@withLock
+        }
         val fmt = Fmt(settings)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val sent = prefs.edit()

@@ -574,10 +574,12 @@
     <!-- Encrypted logs that can't be opened -->
     <string name="unreadable_title">Can\'t open your logs</string>
     <string name="unreadable_body">Your logs and photos are stored encrypted on this phone, and the key that opens them is missing from the phone\'s secure storage or no longer matches. Nothing has been deleted or changed. Try again first; restarting the phone can help too.</string>
+    <string name="not_saved">Not saved yet: the phone\'s secure storage doesn\'t give the key. RideCtrl keeps trying while it is open.</string>
+    <string name="unreadable_notify">So reminders don\'t work now. The phone\'s secure storage doesn\'t give the key. Nothing was deleted. Tap to open RideCtrl.</string>
     <string name="unreadable_retry">Try again</string>
     <string name="unreadable_start_empty">Start empty</string>
     <string name="unreadable_start_empty_title">Start with an empty garage?</string>
-    <string name="unreadable_start_empty_body">Only do this if trying again doesn\'t help. The logs and photos that can\'t be opened are kept aside on this phone, not deleted, but RideCtrl won\'t show them. Without the key, an app update can\'t open them either. You can then restore a backup under Backup and export.</string>
+    <string name="unreadable_start_empty_body">Only do this if trying again doesn\'t help. What can\'t be opened is kept on this phone, not deleted, and comes back by itself if the key ever works again. Without the key, no app update can open it. You can then restore a backup under Backup and export.</string>
 
     <!-- Shortcuts -->
     <string name="shortcut_fuel_short">Add fuel</string>
@@ -811,4 +813,20 @@
         <item quantity="one">%1$d fill to add</item>
         <item quantity="other">%1$d fills to add</item>
     </plurals>
+    <string name="lock_key_lost">Your PIN isn\'t wrong: this phone can\'t use the secure key behind it any more. That can happen after a phone update. Nothing was deleted.</string>
+    <string name="lock_key_lost_fingerprint">Unlock with your fingerprint, then choose a PIN again. It can be the same one.</string>
+    <string name="lock_key_lost_forgot">A later phone update may bring the key back. Without it, the only way in is \"Forgot PIN?\", which erases everything RideCtrl keeps on this phone.</string>
+    <string name="lock_key_lost_reset">You can reset the lock and keep your logs.</string>
+    <string name="lock_key_still_lost">The key still can\'t be used.</string>
+    <string name="lock_lost_fingerprint_changed">A fingerprint was added or removed on this phone, so the fingerprint can\'t open the lock either.</string>
+    <string name="lock_lost_fingerprint_failed">Your fingerprint couldn\'t open the lock. Nothing was changed. Try again, or restart the phone first.</string>
+    <string name="lock_no_answer">The phone\'s secure storage didn\'t answer, so your PIN couldn\'t be checked. This doesn\'t count as a wrong try. Try again in a moment. If this keeps happening, restart the phone.</string>
+    <string name="lock_renew_intro">The fingerprint opened the lock and nothing was lost. Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="lock_renew_intro_reset">Choose a PIN of at least %1$d digits; the same one as before is fine.</string>
+    <string name="lock_renew_title">Choose your PIN again</string>
+    <string name="lock_reset_keep">Reset the lock, keep your logs</string>
+    <string name="lock_reset_keep_body">Your vehicles, logs, photos and settings stay. Only fingerprint unlock goes (turn it on again in Settings). You confirm with your phone\'s screen lock, then choose a new PIN.</string>
+    <string name="lock_reset_keep_confirm">Reset the lock</string>
+    <string name="lock_try_again">Try again</string>
+    <string name="lock_try_pin">Enter the PIN anyway</string>
 </resources>

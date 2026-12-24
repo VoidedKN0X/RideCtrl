@@ -412,12 +412,18 @@ fun BackupScreen() {
             pending = null
             busy = true
             scope.launch {
-                withContext(Dispatchers.IO) {
-                    // Photos first, then the data that refers to them; old photos go afterwards.
-                    backup.photos.forEach { (name, bytes) -> c.photos.write(name, bytes) }
+                val restored = withContext(Dispatchers.IO) {
+                    // Photos first, then the data that refers to them; old photos go afterwards. When a photo can't be saved, the logs stay as they are.
+                    if (runCatching { backup.photos.forEach { (name, bytes) -> c.photos.write(name, bytes) } }.isFailure) return@withContext false
                     c.logs.replaceAll(m.data)
                     val keep = m.data.photoNames()
                     c.photos.deleteExcept(keep)
+                    true
+                }
+                if (!restored) {
+                    busy = false
+                    toast(R.string.not_saved)
+                    return@launch
                 }
                 c.settings.update { m.applyTo(it) }
                 busy = false

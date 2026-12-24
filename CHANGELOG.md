@@ -4,11 +4,31 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.3 (2026-12-24)
+
+Some phones no longer give apps the keys they keep in the phone's separate security chip after a system update. 0.15.2 made sure that nothing is deleted then; this version also keeps RideCtrl working on such a phone.
+
+Checked on a test phone (Galaxy S9) with test builds of 0.15.2 and this version and made-up vehicles, without a crash: the update kept the vehicle, its photo and the PIN, also when the app was stopped at each step of the change of keys. What 0.15.2 had saved unencrypted after Start empty, log and photos, was encrypted after the update. While the secure storage was busy nothing changed, and Start empty only came after trying again; when it answered, the log was back. With a key that doesn't work, Start empty (also cut off halfway), a new vehicle, a restart and a restored backup left the old log, its photo and its key as they were, and when that key worked again the old vehicle and its photo joined the new ones. With the PIN's key gone, the lock page said so and no try was counted; a new PIN could be chosen after the fingerprint and after the phone's screen lock, and the vehicles and photos stayed. That phone has no separate security chip, so the faults themselves, the fingerprint and the screen lock were imitated. Not tried on a phone: that automatic backups stay, the message that a change isn't saved yet, and the notice about reminders.
+
+### Fixed
+- **Nothing is saved unencrypted any more.** After Start empty without a working key, RideCtrl went on with ordinary files. It now makes itself a new key, and encrypts what an earlier version left unencrypted. When the phone gives no key at all, RideCtrl says that a change isn't saved yet, keeps it in memory and keeps trying while it is open.
+- **A log that was kept aside comes back by itself if its key ever works again,** together with everything you logged since, and with its photos.
+- **Start empty is only offered when it makes sense:** not while the phone's secure storage is only busy, unless trying again didn't help.
+- **Your PIN is no longer called wrong when the phone's key is the problem.** The lock page says what is going on, such a try doesn't count, and you can choose a new PIN after your fingerprint or the phone's screen lock. Your vehicles and logs stay.
+- **Automatic backups no longer push out your older ones while an old log is kept aside.** After Start empty, the backups of the new, still small garage would in time have replaced the good ones.
+- **RideCtrl tells you when reminders don't work** because the logs can't be opened.
+
+### Changed
+- Keys that still work move by themselves to new ones that aren't in the separate security chip, one step per start, and your PIN's the next time you enter it, so another system update can't lock them the same way.
+
+### Good to know
+- What was encrypted with a key the phone really lost can't be opened by any version of RideCtrl. It is kept on the phone in case the key comes back.
+
 ## v0.15.2 (2026-12-24)
 
 A safety release. After a system update, some phones no longer give apps the keys they keep in the phone's separate security chip, and RideCtrl's log can't be opened. RideCtrl could then delete the photos that belong to that log. If you see "can't be opened" in RideCtrl, install this version before you tap Start empty.
 
-Checked on a test phone (Galaxy S9, Android 16) with test builds of 0.15.1 and this version and made-up vehicles: the update keeps the vehicle and its photo; with a key that doesn't work, the page says so and the log, the key and the photos stay exactly as they were, also when a backup is restored in that state, and after Start empty, a new vehicle, a restart and another restore; when the phone's secure storage was only busy, the log came back by itself; a value typed in Specs was still there after a shortcut opened Add fuel over it. That phone has no separate security chip, so the fault itself was imitated. That ticked checks, parts and photos stay under another page is checked by automatic tests only.
+Checked on a test phone (Galaxy S9, Android 16) with test builds of 0.15.1 and this version and made-up vehicles: the update keeps the vehicle and its photo; with a key that doesn't work, the page says so and the log, the key and the photos stay exactly as they were, also when a backup is restored in that state, and after Start empty, a new vehicle, a restart and another restore; when the key failed for a while and then worked again, the log came back by itself; a value typed in Specs was still there after a shortcut opened Add fuel over it. That phone has no separate security chip, so the fault itself was imitated. That ticked checks, parts and photos stay under another page is checked by automatic tests only.
 
 ### Fixed
 - **Photos of a log that can't be opened are no longer deleted.** Before, after Start empty, the photos of the old log were cleaned up at a later start, and restoring a backup deleted them too. Now they stay on the phone for as long as the old log is kept.

@@ -296,6 +296,31 @@ data class AppData(
         docs.forEach { addAll(it.photos) }
     }
 
+    /** These logs with what [older] has besides them (logs that were kept aside and open again). What is here wins. */
+    fun with(older: AppData): AppData {
+        fun <T> List<T>.and(more: List<T>, id: (T) -> String): List<T> {
+            val have = mapTo(HashSet(), id)
+            return this + more.filter { id(it) !in have }
+        }
+        return copy(
+            vehicles = vehicles.and(older.vehicles) { it.id },
+            fuel = fuel.and(older.fuel) { it.id },
+            odometer = odometer.and(older.odometer) { it.id },
+            trips = trips.and(older.trips) { it.id },
+            serviceItems = serviceItems.and(older.serviceItems) { it.id },
+            services = services.and(older.services) { it.id },
+            parts = parts.and(older.parts) { it.id },
+            mods = mods.and(older.mods) { it.id },
+            temps = temps.and(older.temps) { it.id },
+            docs = docs.and(older.docs) { it.id },
+            notes = notes.and(older.notes) { it.id },
+            jetting = jetting.and(older.jetting) { it.id },
+            tyres = tyres.and(older.tyres) { it.id },
+            checklist = checklist.and(older.checklist) { it.id },
+            checks = checks.and(older.checks) { it.id },
+        )
+    }
+
     /** Removes a vehicle and everything that belongs only to it. Parts stay, minus the link. */
     fun withoutVehicle(id: String): AppData = copy(
         vehicles = vehicles.filterNot { it.id == id },

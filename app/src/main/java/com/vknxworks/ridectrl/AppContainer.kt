@@ -32,7 +32,9 @@ class AppContainer(val context: Context) {
     val settings = SettingsRepository(context, appScope)
     /** The key that encrypts the logs and photos at rest; itself kept by the Android Keystore. */
     val dataKey = DataKeyStore(context.filesDir, KeystoreWrapper("ridectrl_data_at_rest"))
-    val logs = LogRepository(context, appScope, dataKey)
+    val logs = LogRepository(context.filesDir, appScope, dataKey, onNotSaved = {
+        android.os.Handler(android.os.Looper.getMainLooper()).post { android.widget.Toast.makeText(context, R.string.not_saved, android.widget.Toast.LENGTH_LONG).show() }
+    })
     val photos = PhotoStore(context, dataKey, logsOpen = { logs.ready.value && !logs.unreadable.value })
 
     /** An action from a launcher shortcut or a reminder, waiting for the UI to open it. */
@@ -55,11 +57,13 @@ class AppContainer(val context: Context) {
         appScope.launch {
             // Photos that nothing refers to any more (a deleted record, an editor closed without saving).
             logs.ready.first { it }
+            logs.unreadable.first { !it }
+            Reminders.readable(context)
             // Never with an empty store: if the data file couldn't be read, the photos must survive for a restore.
             val data = logs.data.value
             if (data.vehicles.isNotEmpty()) withContext(Dispatchers.IO) { photos.sweep(data.photoNames()) }
-            // Photos from before encryption at rest are sealed now, one by one. Not while the logs can't be opened.
-            if (!logs.unreadable.value) withContext(Dispatchers.IO) { runCatching { photos.sealAll() } }
+            // Photos from before encryption at rest are sealed now, one by one.
+            withContext(Dispatchers.IO) { runCatching { photos.sealAll() } }
         }
     }
 
@@ -79,6 +83,13 @@ class AppContainer(val context: Context) {
     fun disableLock() {
         vault.disable()
     }
+
+    /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays: nothing is encrypted with that key. The old lock stays until [pin] is saved, so cut off
+     * before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
 
     /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so every log, photo and

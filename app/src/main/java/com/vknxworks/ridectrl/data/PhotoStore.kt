@@ -19,8 +19,7 @@ import kotlin.math.max
  * with Android's photo picker or taken with the camera app, so RideCtrl needs no storage or camera permission.
  *
  * Each file is encrypted at rest with the app's data key ([SealedFile]); photos from before encryption are
- * still read as they are and are sealed one by one by [sealAll]. Without a data key, photos are stored as
- * ordinary JPEGs, as before.
+ * still read as they are and are sealed one by one by [sealAll]. Without a data key no photo is stored.
  *
  * While logs that couldn't be opened are kept aside ([LogRepository.hasAside]), no photo is cleaned up: nobody can tell
  * which ones belong to those logs, and they are worth nothing without them.
@@ -72,12 +71,12 @@ class PhotoStore(
         name
     }.getOrNull()
 
-    /** Stores the JPEG [bytes] as photo [name] (a new photo, or one from a backup being restored). */
+    /** Stores the JPEG [bytes] as photo [name] (a new photo, or one from a backup being restored). Throws, with nothing written, when it can't be encrypted now. */
     fun write(name: String, bytes: ByteArray) {
         synchronized(lock) {
-            val sealed = keys.get(create = true)?.let { SealedFile.sealChecked(it, bytes) }
-            if (sealed != null) SealedFile.writeAtomic(file(name), File(dir, "$name.tmp"), sealed)
-            else file(name).writeBytes(bytes)
+            if (!logsOpen()) throw SealedDataException("the logs aren't open")
+            val sealed = LogRepository.keyToSave(keys)?.let { SealedFile.sealChecked(it, bytes) } ?: throw SealedDataException("no data key")
+            SealedFile.writeAtomic(file(name), File(dir, "$name.tmp"), sealed)
             evict(name)
         }
     }
@@ -91,8 +90,7 @@ class PhotoStore(
         if (!f.exists()) return null
         val bytes = f.readBytes()
         if (!SealedFile.isSealed(bytes)) return bytes
-        val key = keys.get(create = false) ?: throw SealedDataException("no data key")
-        return SealedFile.open(key, bytes)
+        return LogRepository.openSealed(keys, bytes, older = true) ?: throw SealedDataException("no data key opens it")
     }
 
     /** A fresh file for the camera app to write into, shared through RideCtrl's file provider. */
@@ -117,6 +115,9 @@ class PhotoStore(
         cameraDir.listFiles()?.forEach { if (it.lastModified() < cutoff) it.delete() }
     }
 
+    /** Not a photo that is still locked with a lost key: nobody can tell what it is. */
+    private fun opens(f: File): Boolean = !f.name.endsWith(".jpg") || runCatching { read(f.name) != null }.getOrDefault(false)
+
     fun delete(name: String) {
         synchronized(lock) {
             file(name).delete()
@@ -127,7 +128,7 @@ class PhotoStore(
     /** Deletes every photo file except [keep] (after a restore). Not while logs are kept aside: they may be theirs. */
     fun deleteExcept(keep: Set<String>) {
         synchronized(lock) {
-            unneeded(dir, keep, Long.MAX_VALUE, logsOpen()).forEach { it.delete() }
+            unneeded(dir, keep, Long.MAX_VALUE, logsOpen(), ::opens).forEach { it.delete() }
             cache.evictAll()
         }
     }
@@ -156,7 +157,7 @@ class PhotoStore(
      * while logs are kept aside: they may be theirs.
      */
     fun sweep(keep: Set<String>) {
-        unneeded(dir, keep, System.currentTimeMillis() - 60 * 60 * 1000L, logsOpen()).forEach { synchronized(lock) { it.delete() } }
+        unneeded(dir, keep, System.currentTimeMillis() - 60 * 60 * 1000L, logsOpen(), ::opens).forEach { synchronized(lock) { it.delete() } }
     }
 
     /**
@@ -166,11 +167,20 @@ class PhotoStore(
      * it is and still shows. Safe to stop at any point: the next start carries on with what's left.
      */
     fun sealAll() {
-        val key = keys.get(create = true) ?: return
+        if (!logsOpen()) return
+        val key = LogRepository.keyToSave(keys) ?: return
+        val older = keys.older()
         dir.listFiles()?.forEach { f ->
             if (!f.name.endsWith(".jpg")) return@forEach
             synchronized(lock) {
                 if (f.isFile && !SealedFile.isSealed(f)) SealedFile.sealInPlace(key, f, File(dir, "${f.name}.seal.tmp"))
+                // From before an empty start, and its key works again: from now on under the key of today.
+                else if (f.isFile && older.isNotEmpty()) runCatching {
+                    val bytes = f.readBytes()
+                    if (runCatching { SealedFile.open(key, bytes) }.isSuccess) return@runCatching
+                    val plain = LogRepository.openSealed(keys, bytes, older = true) ?: return@runCatching
+                    SealedFile.sealChecked(key, plain)?.let { SealedFile.writeAtomic(f, File(dir, "${f.name}.seal.tmp"), it) }
+                }
             }
         }
     }
@@ -178,10 +188,10 @@ class PhotoStore(
     companion object {
         const val MAX_SIDE = 2560
 
-        /** The files in the photo folder [dir] that can go: not in [keep], older than [before], the logs open and none kept aside. */
-        internal fun unneeded(dir: File, keep: Set<String>, before: Long, logsOpen: Boolean): List<File> {
+        /** The files in the photo folder [dir] that can go: not in [keep], older than [before], the logs open and none kept aside, and one that [opens]. */
+        internal fun unneeded(dir: File, keep: Set<String>, before: Long, logsOpen: Boolean, opens: (File) -> Boolean): List<File> {
             if (!logsOpen || LogRepository.hasAside(dir.absoluteFile.parentFile)) return emptyList()
-            return dir.listFiles().orEmpty().filter { it.name !in keep && it.lastModified() < before }
+            return dir.listFiles().orEmpty().filter { it.name !in keep && it.lastModified() < before && opens(it) }
         }
     }
 }

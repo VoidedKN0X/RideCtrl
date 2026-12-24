@@ -529,10 +529,12 @@
     <string name="reminder_locked">Quelque chose arrive à échéance. Ouvrez RideCtrl pour voir quoi.</string>
     <string name="unreadable_title">Impossible d\'ouvrir vos journaux</string>
     <string name="unreadable_body">Vos journaux et photos sont stockés chiffrés sur ce téléphone, et la clé qui les ouvre manque dans le stockage sécurisé du téléphone ou ne correspond plus. Rien n\'a été supprimé ni modifié. Réessayez d\'abord ; redémarrer le téléphone peut aussi aider.</string>
+    <string name="not_saved">Pas encore enregistré : le stockage sécurisé du téléphone ne donne pas la clé. RideCtrl continue d\'essayer tant qu\'il est ouvert.</string>
+    <string name="unreadable_notify">Les rappels ne fonctionnent donc pas pour l\'instant. Le stockage sécurisé du téléphone ne donne pas la clé. Rien n\'a été supprimé. Touchez pour ouvrir RideCtrl.</string>
     <string name="unreadable_retry">Réessayer</string>
     <string name="unreadable_start_empty">Repartir de zéro</string>
     <string name="unreadable_start_empty_title">Repartir avec un garage vide ?</string>
-    <string name="unreadable_start_empty_body">Ne le faites que si réessayer ne suffit pas. Les journaux et photos qui ne peuvent pas être ouverts sont mis de côté sur ce téléphone, pas supprimés, mais RideCtrl ne les affichera pas. Sans la clé, une mise à jour de l\'appli ne peut pas les ouvrir non plus. Vous pourrez ensuite restaurer une sauvegarde sous Sauvegarde et export.</string>
+    <string name="unreadable_start_empty_body">À faire seulement si réessayer n\'aide pas. Ce qui ne s\'ouvre pas reste sur ce téléphone, n\'est pas supprimé et revient tout seul si la clé fonctionne à nouveau un jour. Sans la clé, aucune mise à jour de l\'app ne peut l\'ouvrir. Vous pourrez ensuite restaurer une sauvegarde.</string>
     <string name="shortcut_fuel_short">Plein</string>
     <string name="shortcut_premix_short">Mélange</string>
     <string name="shortcut_temp_short">Temp.</string>
@@ -757,4 +759,20 @@
         <item quantity="one">%1$d plein à ajouter</item>
         <item quantity="other">%1$d pleins à ajouter</item>
     </plurals>
+    <string name="lock_key_lost">Votre code n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien n\'a été supprimé.</string>
+    <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
+    <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut faire revenir la clé. Sans elle, il ne reste que \"Code PIN oublié ?\", qui efface tout ce que RideCtrl garde sur ce téléphone.</string>
+    <string name="lock_key_lost_reset">Vous pouvez réinitialiser le verrou et garder vos carnets.</string>
+    <string name="lock_key_still_lost">La clé est toujours inutilisable.</string>
+    <string name="lock_lost_fingerprint_changed">Une empreinte a été ajoutée ou supprimée sur ce téléphone, l\'empreinte ne peut donc pas non plus ouvrir le verrouillage.</string>
+    <string name="lock_lost_fingerprint_failed">Votre empreinte n\'a pas pu ouvrir le verrouillage. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
+    <string name="lock_renew_intro">L\'empreinte a ouvert le verrouillage et rien n\'est perdu. Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_renew_intro_reset">Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="lock_renew_title">Choisissez à nouveau votre code PIN</string>
+    <string name="lock_reset_keep">Réinitialiser le verrou, garder vos carnets</string>
+    <string name="lock_reset_keep_body">Vos véhicules, carnets, photos et réglages restent. Seul le déverrouillage par empreinte est désactivé (réactivez-le dans les réglages). Vous confirmez avec le verrouillage d\'écran du téléphone, puis choisissez un nouveau code PIN.</string>
+    <string name="lock_reset_keep_confirm">Réinitialiser</string>
+    <string name="lock_try_again">Réessayer</string>
+    <string name="lock_try_pin">Saisir quand même le code PIN</string>
 </resources>

@@ -518,10 +518,12 @@
     <string name="reminder_locked">Er is iets aan de beurt. Open RideCtrl om te zien wat.</string>
     <string name="unreadable_title">Je logboeken kunnen niet geopend worden</string>
     <string name="unreadable_body">Je logboeken en foto\'s zijn versleuteld bewaard op deze telefoon, en de sleutel die ze opent ontbreekt in de beveiligde opslag van de telefoon of past niet meer. Er is niets verwijderd of veranderd. Probeer eerst opnieuw; de telefoon herstarten kan ook helpen.</string>
+    <string name="not_saved">Nog niet bewaard: de beveiligde opslag van de telefoon geeft de sleutel niet. RideCtrl blijft proberen zolang het open is.</string>
+    <string name="unreadable_notify">Daardoor werken herinneringen nu niet. De beveiligde opslag van de telefoon geeft de sleutel niet. Er is niets verwijderd. Tik om RideCtrl te openen.</string>
     <string name="unreadable_retry">Opnieuw proberen</string>
     <string name="unreadable_start_empty">Leeg beginnen</string>
     <string name="unreadable_start_empty_title">Beginnen met een lege garage?</string>
-    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. De logboeken en foto\'s die niet open kunnen, worden apart gezet op deze telefoon, niet verwijderd, maar RideCtrl toont ze niet. Zonder de sleutel kan ook een update van de app ze niet openen. Daarna kun je een back-up terugzetten via Back-up en export.</string>
+    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. Wat niet open kan, blijft bewaard op deze telefoon, wordt niet verwijderd en komt vanzelf terug als de sleutel ooit weer werkt. Zonder de sleutel kan geen enkele app-update het openen. Daarna kun je een back-up terugzetten.</string>
     <string name="shortcut_fuel_short">Tanken</string>
     <string name="shortcut_premix_short">Mengsmering</string>
     <string name="shortcut_temp_short">Temperatuur</string>
@@ -741,4 +743,20 @@
         <item quantity="one">%1$d tankbeurt toe te voegen</item>
         <item quantity="other">%1$d tankbeurten toe te voegen</item>
     </plurals>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Er is niets verwijderd.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder de sleutel kom je er alleen in met \"Pincode vergeten?\", en dat wist alles wat RideCtrl op deze telefoon bewaart.</string>
+    <string name="lock_key_lost_reset">Je kunt het slot opnieuw instellen en je logboeken houden.</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_intro_reset">Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_reset_keep">Slot opnieuw instellen, logboeken houden</string>
+    <string name="lock_reset_keep_body">Je voertuigen, logboeken, foto\'s en instellingen blijven. Alleen ontgrendelen met je vingerafdruk gaat uit (zet het weer aan in Instellingen). Je bevestigt met de schermvergrendeling van je telefoon en kiest daarna een nieuwe pincode.</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
 </resources>

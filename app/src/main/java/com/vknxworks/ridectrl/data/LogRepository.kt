@@ -1,9 +1,7 @@
 package com.vknxworks.ridectrl.data
 
-import android.content.Context
 import com.vknxworks.ridectrl.data.crypto.DataKeyStore
 import com.vknxworks.ridectrl.data.crypto.SealedFile
-import com.vknxworks.ridectrl.data.crypto.freeName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -29,12 +27,23 @@ fun newId(): String = UUID.randomUUID().toString()
  * Every vehicle and log, kept in one JSON file in the app's private storage. Changes show at once and are
  * written in the background; the file is replaced in one step, so a crash mid-save keeps the last good copy.
  *
- * The file is encrypted at rest with the app's data key ([DataKeyStore], [SealedFile]). A file from before
- * encryption is still read, and is then replaced by its encrypted copy (see [SealedFile.sealInPlace]). When
- * there is no data key to be had, the app keeps reading and writing the ordinary file, as before.
+ * The file is encrypted at rest with the app's data key ([DataKeyStore], [SealedFile]) and never written unencrypted.
+ * An ordinary file (from before encryption, or from up to 0.15.2 without a key) is still read, and sealed then.
+ *
+ * When the logs can't be opened (the phone's secure storage doesn't answer, or lost the key in a system update)
+ * nothing changes: [unreadable] says so, and it is tried again. Only [startEmpty], your own choice, keeps the file aside
+ * and starts an empty garage; the old logs join the new ones if they ever open again.
  */
-class LogRepository(context: Context, private val scope: CoroutineScope, private val keys: DataKeyStore) {
-    private val file = File(context.filesDir, FILE)
+class LogRepository(
+    private val dir: File,
+    private val scope: CoroutineScope,
+    private val keys: DataKeyStore,
+    /** Told once when changes can't be saved for now; they are kept in memory and tried again. */
+    private val onNotSaved: () -> Unit = {},
+    private val retries: List<Long> = listOf(300L, 1_000L, 4_000L, 15_000L, 60_000L, 300_000L),
+) {
+    private val file = File(dir, FILE)
+    private val tmp = File(dir, TMP)
     private val writeLock = Mutex()
 
     private val _data = MutableStateFlow(AppData())
@@ -45,11 +54,18 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
 
     private val _unreadable = MutableStateFlow(false)
     /**
-     * The saved logs are encrypted and can't be opened (the key in the phone's secure storage is gone or
-     * changed, or the file is damaged). The file is left exactly as it is, nothing is written while this is
-     * true, and the app shows what happened instead of an empty garage.
+     * The saved logs can't be opened (the key in the phone's secure storage is gone or doesn't answer, or the file is
+     * damaged). The file is left exactly as it is, nothing is written while this is true, and the app shows what
+     * happened instead of an empty garage.
      */
     val unreadable: StateFlow<Boolean> = _unreadable
+
+    private val _mayStartEmpty = MutableStateFlow(false)
+    /** [unreadable], and not only because the phone's secure storage is busy; or it still was after "Try again". */
+    val mayStartEmpty: StateFlow<Boolean> = _mayStartEmpty
+
+    /** Changes that aren't in the file yet are being tried again. */
+    private var savingAgain = false
 
     /** Called after every change (reminders refresh from here). */
     var onChanged: (AppData) -> Unit = {}
@@ -58,13 +74,11 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
         scope.launch(Dispatchers.IO) {
             open()
             // The phone's secure storage can be busy for a moment: tried again by itself, further and further apart.
-            for (pause in RETRIES) {
+            for (pause in retries) {
                 if (!_unreadable.value) break
                 delay(pause)
-                if (_unreadable.value) {
-                    keys.reset()
-                    open()
-                }
+                keys.reset()
+                open()
             }
         }
     }
@@ -72,10 +86,33 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
     private suspend fun open() = writeLock.withLock {
         // Opened, or started empty, in the meantime.
         if (_ready.value && !_unreadable.value) return@withLock
-        val loaded = load(file, keys, migrate = true)
-        if (loaded != null) _data.value = loaded
-        _unreadable.value = loaded == null
+        val own = readOwn()
+        if (own == null) {
+            if (keys.state != DataKeyStore.State.BUSY) _mayStartEmpty.value = true
+            _unreadable.value = true
+            _ready.value = true
+            return@withLock
+        }
+        // What was kept aside and opens again joins what was logged since.
+        val back = asides(dir).mapNotNull { f -> read(f, older = true)?.let { f to it } }
+        val all = back.fold(own) { now, (_, more) -> now.with(more) }
+        _data.value = all
+        if (back.isNotEmpty() || file.exists() && !SealedFile.isSealed(file)) {
+            if (save(all) && back.isNotEmpty() && read(file) == all) back.forEach { (f, _) -> f.delete() }
+        }
+        _unreadable.value = false
+        _mayStartEmpty.value = false
         _ready.value = true
+    }
+
+    /** The logs from the file, an empty garage when there never were any, or null when they can't be opened. */
+    private fun readOwn(): AppData? {
+        if (file.exists()) return read(file)
+        if (!tmp.exists()) return AppData()
+        // The app died after writing a save and before it took the file's place: it is the newest copy.
+        read(tmp)?.let { if (tmp.renameTo(file)) return it }
+        // The key works and this doesn't open: a first save that was cut off halfway. Kept, but nothing to wait for.
+        return if (keys.get(create = false) != null && setAside(tmp)) AppData() else null
     }
 
     fun update(transform: (AppData) -> AppData) {
@@ -95,139 +132,109 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
 
     private fun persist(snapshot: AppData) {
         scope.launch(Dispatchers.IO) {
-            writeLock.withLock {
+            val saved = writeLock.withLock {
                 // Only the newest state matters; an older snapshot queued behind a newer one is skipped.
-                if (snapshot !== _data.value) return@withLock
-                if (_unreadable.value) return@withLock
-                runCatching {
-                    val plain = dataJson.encodeToString(AppData.serializer(), snapshot).toByteArray(Charsets.UTF_8)
-                    // Encrypted when there's a data key; the ordinary file otherwise, as before.
-                    val sealed = keys.get(create = true)?.let { SealedFile.sealChecked(it, plain) }
-                    SealedFile.writeAtomic(file, File(file.parentFile, TMP), sealed ?: plain)
-                }
+                snapshot !== _data.value || _unreadable.value || save(snapshot)
             }
+            if (!saved) saveAgain()
         }
     }
 
-    /** The saved logs read straight from disk (reminders run without the UI), or null when they can't be opened. */
-    fun readSaved(): AppData? = load(file, keys, migrate = false)
+    /** The phone's secure storage gave no key (or the disk is full): what you entered is kept in memory and tried again. */
+    private suspend fun saveAgain() {
+        synchronized(this) {
+            if (savingAgain) return
+            savingAgain = true
+        }
+        try {
+            onNotSaved()
+            for (pause in retries) {
+                delay(pause)
+                keys.reset()
+                if (writeLock.withLock { _unreadable.value || save(_data.value) }) return
+            }
+        } finally {
+            synchronized(this) { savingAgain = false }
+        }
+    }
 
-    /** Tries to open the saved logs again, after [unreadable]. */
+    /** Writes [all], sealed, in one step. False: nothing was written. */
+    private fun save(all: AppData): Boolean = runCatching {
+        val plain = dataJson.encodeToString(AppData.serializer(), all).toByteArray(Charsets.UTF_8)
+        val sealed = keyToSave(keys)?.let { SealedFile.sealChecked(it, plain) } ?: return false
+        SealedFile.writeAtomic(file, tmp, sealed)
+        true
+    }.getOrDefault(false)
+
+    /** The logs as they are saved, or null when they can't be opened. Changes nothing. */
+    fun readSaved(): AppData? = if (file.exists()) read(file) else if (tmp.exists()) read(tmp) else AppData()
+
+    /** "Try again", after [unreadable]. */
     fun retry() {
         scope.launch(Dispatchers.IO) {
             keys.reset()
             open()
+            if (_unreadable.value) _mayStartEmpty.value = true
         }
     }
 
     /**
-     * Gives up on saved logs that can't be opened and starts empty, so a backup can be restored. With [keep]
-     * the file is set aside as `data.json.unreadable` (and the key file as `data.key.unreadable`) instead of
-     * deleted, and the photos stay too ([hasAside]). Does nothing unless the logs are [unreadable], and nothing
-     * changes when the file can't be moved.
+     * Your choice when the logs can't be opened: keeps the file aside (with its key, [DataKeyStore.startNew]) and starts
+     * empty, so a backup can be restored. The photos stay too ([hasAside]). False: it didn't work, and the logs that
+     * can't be opened are still there.
      */
-    suspend fun startEmpty(keep: Boolean) = withContext(Dispatchers.IO) {
+    suspend fun startEmpty(): Boolean = withContext(Dispatchers.IO) {
         writeLock.withLock {
-            if (!_unreadable.value) return@withLock
+            if (!_unreadable.value) return@withLock true
+            if (keys.startNew() == null) return@withLock false
             // A save that was cut off may be the newest copy there is: kept as well.
-            val tmp = File(file.parentFile, TMP)
-            if (keep) {
-                if (file.exists() && !setAside(file)) return@withLock
-                if (tmp.exists()) setAside(tmp)
-            } else {
-                if (file.exists() && !file.delete()) return@withLock
-                tmp.delete()
-            }
-            // A key that still works stays (the photos are sealed with it); one that's gone makes way for a new one.
-            if (keys.get(create = false) == null) keys.discard(keep)
+            if (tmp.exists() && !setAside(tmp)) return@withLock false
+            if (file.exists() && !setAside(file)) return@withLock false
             _data.value = AppData()
             _unreadable.value = false
+            _mayStartEmpty.value = false
+            true
         }
+    }
+
+    /** Moves [from] out of the way under a name of its own, never over an earlier one. */
+    private fun setAside(from: File): Boolean {
+        var time = System.currentTimeMillis()
+        while (File(dir, "$ASIDE-$time").exists()) time++
+        return from.renameTo(File(dir, "$ASIDE-$time"))
+    }
+
+    /** The logs in [from], or null when it can't be opened or doesn't read as logs. With [older] earlier data keys are tried too. */
+    private fun read(from: File, older: Boolean = false): AppData? {
+        val bytes = runCatching { from.readBytes() }.getOrNull() ?: return null
+        val plain = if (SealedFile.isSealed(bytes)) openSealed(keys, bytes, older) ?: return null else bytes
+        return runCatching { dataJson.decodeFromString(AppData.serializer(), String(plain, Charsets.UTF_8)) }.getOrNull()
     }
 
     companion object {
         private const val FILE = "data.json"
         private const val TMP = "data.json.tmp"
         private const val ASIDE = "data.json.unreadable"
-        private val RETRIES = listOf(1_000L, 4_000L, 15_000L, 60_000L)
 
-        /** Logs (or their key) that couldn't be opened are kept aside in [dir]. When that can't be told: yes. */
-        internal fun hasAside(dir: File?): Boolean {
-            val names = dir?.list() ?: return true
-            return names.any { it.startsWith(ASIDE) || it.startsWith(DataKeyStore.ASIDE) }
-        }
+        /** Logs that were kept aside, under every name RideCtrl has given them. */
+        private fun asides(dir: File): List<File> = dir.listFiles().orEmpty().filter { it.name.startsWith(ASIDE) }.sortedByDescending { it.name }
 
-        private fun decode(bytes: ByteArray): AppData = dataJson.decodeFromString(AppData.serializer(), String(bytes, Charsets.UTF_8))
+        /** Logs that couldn't be opened are kept aside in [dir]. When that can't be told: yes. */
+        internal fun hasAside(dir: File?): Boolean = dir?.list()?.any { it.startsWith(ASIDE) } ?: true
 
-        /** Moves an unreadable file out of the way without deleting it (or an earlier one set aside). */
-        private fun setAside(file: File): Boolean = file.renameTo(freeName(File(file.parentFile, ASIDE)))
-
-        /** The contents of a sealed or ordinary store file, or null when it's sealed and can't be opened. */
-        private fun plainOf(bytes: ByteArray, keys: DataKeyStore): ByteArray? {
-            if (!SealedFile.isSealed(bytes)) return bytes
-            val key = keys.get(create = false) ?: return null
-            return try {
-                SealedFile.open(key, bytes)
-            } catch (e: Exception) {
-                null
-            }
+        /** Opens [bytes] with the data key, or ([older]) with one from before an empty start. Null: none of them does. */
+        internal fun openSealed(keys: DataKeyStore, bytes: ByteArray, older: Boolean): ByteArray? {
+            keys.get(create = false)?.let { key -> runCatching { SealedFile.open(key, bytes) }.onSuccess { return it } }
+            if (older) keys.older().forEach { key -> runCatching { SealedFile.open(key, bytes) }.onSuccess { return it } }
+            return null
         }
 
         /**
-         * When `data.json` is missing, puts back a complete copy that was left next to it:
-         * - `data.json.tmp`: the newest save, when the app died after writing it and before it took the
-         *   file's place;
-         * - `data.json.unreadable`, only when it's an encrypted file that opens: a version of RideCtrl from
-         *   before encryption sets the encrypted file aside under that name because it can't read it.
-         * Only a copy that opens and reads as logs is put back; anything else is left where it is.
+         * A data key to save with, only for when the logs are open. A key that is really lost makes way for a new one:
+         * the logs were read without it, so an earlier version started empty and went on unencrypted. The lost one is
+         * kept, for the photos and logs from before.
          */
-        private fun recoverMissing(file: File, keys: DataKeyStore) {
-            val tmp = File(file.parentFile, TMP)
-            val aside = File(file.parentFile, ASIDE)
-            for (candidate in listOf(tmp, aside)) {
-                try {
-                    if (!candidate.exists()) continue
-                    val bytes = candidate.readBytes()
-                    if (candidate == aside && !SealedFile.isSealed(bytes)) continue
-                    val plain = plainOf(bytes, keys) ?: continue
-                    decode(plain)
-                    if (candidate.renameTo(file)) return
-                } catch (e: Exception) {
-                    // Not a usable copy.
-                }
-            }
-        }
-
-        /**
-         * Reads the store. Null means the file can't be read, can't be opened or doesn't read as logs; it is left
-         * untouched, and never taken for an empty garage. With [migrate] (the app's one load at start) an ordinary file
-         * that reads fine is then replaced by its encrypted copy; if that fails for any reason the ordinary
-         * file simply stays in use.
-         */
-        fun load(file: File, keys: DataKeyStore, migrate: Boolean): AppData? {
-            if (migrate && !file.exists()) recoverMissing(file, keys)
-            if (!file.exists()) return AppData()
-            val bytes = try {
-                file.readBytes()
-            } catch (e: Exception) {
-                return null
-            }
-            val sealed = SealedFile.isSealed(bytes)
-            val plain = plainOf(bytes, keys) ?: return null
-            val data = try {
-                decode(plain)
-            } catch (e: Exception) {
-                return null
-            }
-            if (migrate && !sealed) {
-                try {
-                    val key = keys.get(create = true)
-                    if (key != null) SealedFile.sealInPlace(key, file, File(file.parentFile, TMP))
-                } catch (e: Throwable) {
-                    // The ordinary file stays in use.
-                }
-            }
-            return data
-        }
+        internal fun keyToSave(keys: DataKeyStore): ByteArray? =
+            keys.get(create = true) ?: if (keys.state == DataKeyStore.State.LOST) keys.startNew() else null
     }
 }
