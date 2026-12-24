@@ -24,7 +24,7 @@ interface KeyWrapper {
 class DataKeyStore(dir: File, private val wrapper: KeyWrapper) {
     private val file = File(dir, FILE)
     private val tmp = File(dir, "$FILE.tmp")
-    private val aside = File(dir, "$FILE.unreadable")
+    private val aside = File(dir, ASIDE)
 
     private var cached: ByteArray? = null
     /** Unwrapping or making the key failed in this run; not tried again until [reset]. */
@@ -76,24 +76,30 @@ class DataKeyStore(dir: File, private val wrapper: KeyWrapper) {
 
     /**
      * Gives up on a key that can't be unwrapped, so a new one is made at the next [get]. With [keep] the old
-     * key file is set aside as `data.key.unreadable` instead of deleted.
+     * key file is set aside as `data.key.unreadable` instead of deleted; one set aside before stays.
      */
     @Synchronized
     fun discard(keep: Boolean) {
         cached = null
         failed = false
         try {
-            if (keep && file.exists()) {
-                aside.delete()
-                file.renameTo(aside)
-            }
-            file.delete()
+            // Couldn't be moved: it stays, and no new key is made.
+            if (keep && file.exists()) file.renameTo(freeName(aside)) else file.delete()
         } catch (ignored: Throwable) {
         }
     }
 
     companion object {
         const val FILE = "data.key"
+        const val ASIDE = "$FILE.unreadable"
         private const val KEY_LEN = 32
     }
+}
+
+/** [file], or when that name is taken, the same with the time behind it: a file set aside never replaces another. */
+internal fun freeName(file: File): File {
+    var free = file
+    var time = System.currentTimeMillis()
+    while (free.exists()) free = File(file.parentFile, "${file.name}.${time++}")
+    return free
 }

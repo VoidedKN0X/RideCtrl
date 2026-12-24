@@ -521,7 +521,7 @@
     <string name="unreadable_retry">Opnieuw proberen</string>
     <string name="unreadable_start_empty">Leeg beginnen</string>
     <string name="unreadable_start_empty_title">Beginnen met een lege garage?</string>
-    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. De logboeken die niet open kunnen, worden apart gezet op deze telefoon, niet verwijderd, maar RideCtrl toont ze niet. Daarna kun je een back-up terugzetten via Back-up en export.</string>
+    <string name="unreadable_start_empty_body">Doe dit alleen als opnieuw proberen niet helpt. De logboeken en foto\'s die niet open kunnen, worden apart gezet op deze telefoon, niet verwijderd, maar RideCtrl toont ze niet. Zonder de sleutel kan ook een update van de app ze niet openen. Daarna kun je een back-up terugzetten via Back-up en export.</string>
     <string name="shortcut_fuel_short">Tanken</string>
     <string name="shortcut_premix_short">Mengsmering</string>
     <string name="shortcut_temp_short">Temperatuur</string>

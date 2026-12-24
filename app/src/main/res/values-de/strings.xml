@@ -532,7 +532,7 @@
     <string name="unreadable_retry">Erneut versuchen</string>
     <string name="unreadable_start_empty">Leer beginnen</string>
     <string name="unreadable_start_empty_title">Mit leerer Garage beginnen?</string>
-    <string name="unreadable_start_empty_body">Tu das nur, wenn erneutes Versuchen nicht hilft. Die nicht lesbaren Protokolle werden auf diesem Smartphone beiseitegelegt, nicht gelöscht, aber RideCtrl zeigt sie nicht an. Du kannst danach unter „Sicherung und Export“ eine Sicherung wiederherstellen.</string>
+    <string name="unreadable_start_empty_body">Tu das nur, wenn erneutes Versuchen nicht hilft. Die nicht lesbaren Protokolle und Fotos werden auf diesem Smartphone beiseitegelegt, nicht gelöscht, aber RideCtrl zeigt sie nicht an. Ohne den Schlüssel kann auch ein App-Update sie nicht öffnen. Du kannst danach unter „Sicherung und Export“ eine Sicherung wiederherstellen.</string>
     <string name="shortcut_fuel_short">Tanken</string>
     <string name="shortcut_premix_short">Gemisch</string>
     <string name="shortcut_temp_short">Temp.</string>

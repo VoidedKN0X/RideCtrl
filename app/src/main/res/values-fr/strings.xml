@@ -532,7 +532,7 @@
     <string name="unreadable_retry">Réessayer</string>
     <string name="unreadable_start_empty">Repartir de zéro</string>
     <string name="unreadable_start_empty_title">Repartir avec un garage vide ?</string>
-    <string name="unreadable_start_empty_body">Ne le faites que si réessayer ne suffit pas. Les journaux qui ne peuvent pas être ouverts sont mis de côté sur ce téléphone, pas supprimés, mais RideCtrl ne les affichera pas. Vous pourrez ensuite restaurer une sauvegarde sous Sauvegarde et export.</string>
+    <string name="unreadable_start_empty_body">Ne le faites que si réessayer ne suffit pas. Les journaux et photos qui ne peuvent pas être ouverts sont mis de côté sur ce téléphone, pas supprimés, mais RideCtrl ne les affichera pas. Sans la clé, une mise à jour de l\'appli ne peut pas les ouvrir non plus. Vous pourrez ensuite restaurer une sauvegarde sous Sauvegarde et export.</string>
     <string name="shortcut_fuel_short">Plein</string>
     <string name="shortcut_premix_short">Mélange</string>
     <string name="shortcut_temp_short">Temp.</string>

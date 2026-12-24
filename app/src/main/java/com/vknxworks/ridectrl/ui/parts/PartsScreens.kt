@@ -1,5 +1,9 @@
 package com.vknxworks.ridectrl.ui.parts
 
+import com.vknxworks.ridectrl.ui.components.KeptTexts
+import com.vknxworks.ridectrl.ui.components.KeptList
+import com.vknxworks.ridectrl.ui.components.KeptParts
+import com.vknxworks.ridectrl.ui.components.KeptSet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -148,7 +152,7 @@ fun PartEditScreen(id: String?, vehicleId: String?) {
     var where by rememberSaveable { mutableStateOf(old?.whereBought ?: "") }
     var price by rememberSaveable { mutableStateOf(fmt.moneyInput(old?.price)) }
     var qty by rememberSaveable { mutableStateOf((old?.quantity ?: 1).toString()) }
-    var fits by remember { mutableStateOf(old?.vehicleIds?.toSet() ?: setOfNotNull(vehicleId)) }
+    var fits by rememberSaveable(saver = KeptSet) { mutableStateOf<Set<String>>(old?.vehicleIds?.toSet() ?: setOfNotNull(vehicleId)) }
     var lowOn by rememberSaveable { mutableStateOf(old?.lowStockAt != null) }
     var lowAt by rememberSaveable { mutableStateOf((old?.lowStockAt ?: 1).toString()) }
     var notes by rememberSaveable { mutableStateOf(old?.notes ?: "") }
@@ -262,10 +266,10 @@ fun ModEditScreen(vehicleId: String, id: String?) {
     var odo by rememberSaveable { mutableStateOf(fmt.distanceInput(old?.odometer ?: if (old == null) data.currentKm(vehicleId) else null)) }
     var title by rememberSaveable { mutableStateOf(old?.title ?: "") }
     var desc by rememberSaveable { mutableStateOf(old?.description ?: "") }
-    var used by remember { mutableStateOf(old?.parts ?: emptyList()) }
+    var used by rememberSaveable(saver = KeptParts) { mutableStateOf<List<com.vknxworks.ridectrl.data.PartUse>>(old?.parts ?: emptyList()) }
     var cost by rememberSaveable { mutableStateOf(fmt.moneyInput(old?.cost)) }
-    var before by remember { mutableStateOf(old?.beforePhotos ?: emptyList()) }
-    var after by remember { mutableStateOf(old?.afterPhotos ?: emptyList()) }
+    var before by rememberSaveable(saver = KeptList) { mutableStateOf<List<String>>(old?.beforePhotos ?: emptyList()) }
+    var after by rememberSaveable(saver = KeptList) { mutableStateOf<List<String>>(old?.afterPhotos ?: emptyList()) }
     var tuning by rememberSaveable { mutableStateOf(old?.tuningNotes ?: "") }
 
     val odoKm = parseNumber(odo)?.let { fmt.userToKm(it) }
@@ -320,9 +324,9 @@ fun SpecsScreen(vehicleId: String) {
     val c = LocalContext.current.container
     val nav = LocalNavigator.current
     val vehicle = c.logs.data.value.vehicles.firstOrNull { it.id == vehicleId } ?: return
-    val values = remember { mutableStateMapOf<String, String>().apply { vehicle.specs.forEach { put(it.key, it.value) } } }
-    val sources = remember { mutableStateMapOf<String, String>().apply { vehicle.specs.forEach { put(it.key, it.source) } } }
-    var dirty by remember { mutableStateOf(false) }
+    val values = rememberSaveable(saver = KeptTexts) { mutableStateMapOf<String, String>().apply { vehicle.specs.forEach { put(it.key, it.value) } } }
+    val sources = rememberSaveable(saver = KeptTexts) { mutableStateMapOf<String, String>().apply { vehicle.specs.forEach { put(it.key, it.source) } } }
+    var dirty by rememberSaveable { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         ScreenTopBar(stringResource(R.string.specs_title))

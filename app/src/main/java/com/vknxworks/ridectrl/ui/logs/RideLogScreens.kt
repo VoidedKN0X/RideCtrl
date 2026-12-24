@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.logs
 
+import com.vknxworks.ridectrl.ui.components.KeptSet
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -506,8 +507,8 @@ fun ChecklistScreen(vehicleId: String) {
     val fmt = rememberFmt()
     val items = remember(data, vehicleId) { data.checklistFor(vehicleId) }
     val history = remember(data, vehicleId) { data.checks.filter { it.vehicleId == vehicleId }.sortedByDescending { it.time } }
-    var ticked by remember(items) { mutableStateOf(emptySet<String>()) }
-    var notes by remember { mutableStateOf("") }
+    var ticked by rememberSaveable(items, saver = KeptSet) { mutableStateOf(emptySet<String>()) }
+    var notes by rememberSaveable { mutableStateOf("") }
     var deleting by remember { mutableStateOf<PreRideCheck?>(null) }
 
     Column(Modifier.fillMaxSize()) {

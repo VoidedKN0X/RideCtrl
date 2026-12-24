@@ -577,7 +577,7 @@
     <string name="unreadable_retry">Try again</string>
     <string name="unreadable_start_empty">Start empty</string>
     <string name="unreadable_start_empty_title">Start with an empty garage?</string>
-    <string name="unreadable_start_empty_body">Only do this if trying again doesn\'t help. The logs that can\'t be opened are kept aside on this phone, not deleted, but RideCtrl won\'t show them. You can then restore a backup under Backup and export.</string>
+    <string name="unreadable_start_empty_body">Only do this if trying again doesn\'t help. The logs and photos that can\'t be opened are kept aside on this phone, not deleted, but RideCtrl won\'t show them. Without the key, an app update can\'t open them either. You can then restore a backup under Backup and export.</string>
 
     <!-- Shortcuts -->
     <string name="shortcut_fuel_short">Add fuel</string>

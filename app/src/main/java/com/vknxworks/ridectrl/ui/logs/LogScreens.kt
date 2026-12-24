@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.logs
 
+import com.vknxworks.ridectrl.ui.components.KeptList
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -456,7 +457,7 @@ fun DocEditScreen(vehicleId: String, id: String?) {
     var expiry by rememberSaveable { mutableStateOf(old?.expiry) }
     var warn by rememberSaveable { mutableStateOf((old?.warnDays ?: 30).toString()) }
     var cost by rememberSaveable { mutableStateOf(fmt.moneyInput(old?.cost)) }
-    var photos by remember { mutableStateOf(old?.photos ?: emptyList()) }
+    var photos by rememberSaveable(saver = KeptList) { mutableStateOf<List<String>>(old?.photos ?: emptyList()) }
     var notes by rememberSaveable { mutableStateOf(old?.notes ?: "") }
 
     FormScreen(

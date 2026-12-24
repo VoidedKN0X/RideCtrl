@@ -4,6 +4,23 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.2 (2026-12-24)
+
+A safety release. After a system update, some phones no longer give apps the keys they keep in the phone's separate security chip, and RideCtrl's log can't be opened. RideCtrl could then delete the photos that belong to that log. If you see "can't be opened" in RideCtrl, install this version before you tap Start empty.
+
+Checked on a test phone (Galaxy S9, Android 16) with test builds of 0.15.1 and this version and made-up vehicles: the update keeps the vehicle and its photo; with a key that doesn't work, the page says so and the log, the key and the photos stay exactly as they were, also when a backup is restored in that state, and after Start empty, a new vehicle, a restart and another restore; when the phone's secure storage was only busy, the log came back by itself; a value typed in Specs was still there after a shortcut opened Add fuel over it. That phone has no separate security chip, so the fault itself was imitated. That ticked checks, parts and photos stay under another page is checked by automatic tests only.
+
+### Fixed
+- **Photos of a log that can't be opened are no longer deleted.** Before, after Start empty, the photos of the old log were cleaned up at a later start, and restoring a backup deleted them too. Now they stay on the phone for as long as the old log is kept.
+- **Starting empty twice no longer replaces the first key that was kept aside.**
+- **Start empty only goes on when the old log is really kept.** If it can't be moved aside, nothing changes.
+- **A log that is damaged shows the page that says so**, instead of an empty garage.
+- **What you fill in stays when a shortcut or a reminder opens another page over it.** Specs, ticked checks and their note, photos, parts used and the vehicles a part fits were lost; now they are there when you go back.
+- RideCtrl now tries a log that can't be opened again by itself for a while, so a short hiccup of the phone's secure storage passes without a restart.
+
+### Good to know
+- What was encrypted with a key the phone really lost can't be opened by any version of RideCtrl. It is kept in case the key comes back; if you have a backup, you can restore it.
+
 ## v0.15.1 (2026-12-23)
 
 Checked on a test phone (Galaxy S9, Android 16) with a test build of this version and made-up vehicles: the update over 0.15.0 keeps the vehicle and the PIN; a reset that was cut off right after confirming is finished at the next start, with the vehicle gone and the lock off; a normal reset; opening a vehicle with a tap and a long press. What happens when something can't be deleted is checked by automatic tests only.

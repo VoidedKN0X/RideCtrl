@@ -21,8 +21,16 @@ import kotlin.math.max
  * Each file is encrypted at rest with the app's data key ([SealedFile]); photos from before encryption are
  * still read as they are and are sealed one by one by [sealAll]. Without a data key, photos are stored as
  * ordinary JPEGs, as before.
+ *
+ * While logs that couldn't be opened are kept aside ([LogRepository.hasAside]), no photo is cleaned up: nobody can tell
+ * which ones belong to those logs, and they are worth nothing without them.
  */
-class PhotoStore(private val context: Context, private val keys: DataKeyStore) {
+class PhotoStore(
+    private val context: Context,
+    private val keys: DataKeyStore,
+    /** The logs are open, so it is known which photos are theirs. Until then no photo is cleaned up. */
+    private val logsOpen: () -> Boolean,
+) {
     val dir: File = File(context.filesDir, "photos").apply { mkdirs() }
     private val cameraDir: File = File(context.cacheDir, "camera").apply { mkdirs() }
 
@@ -116,10 +124,10 @@ class PhotoStore(private val context: Context, private val keys: DataKeyStore) {
         }
     }
 
-    /** Deletes every photo file except [keep] (after a restore). */
+    /** Deletes every photo file except [keep] (after a restore). Not while logs are kept aside: they may be theirs. */
     fun deleteExcept(keep: Set<String>) {
         synchronized(lock) {
-            dir.listFiles()?.forEach { if (it.name !in keep) it.delete() }
+            unneeded(dir, keep, Long.MAX_VALUE, logsOpen()).forEach { it.delete() }
             cache.evictAll()
         }
     }
@@ -143,12 +151,12 @@ class PhotoStore(private val context: Context, private val keys: DataKeyStore) {
         bitmap
     }.getOrNull()
 
-    /** Removes photo files nothing refers to any more (older than an hour, so an open editor keeps its new ones). */
+    /**
+     * Removes photo files nothing refers to any more (older than an hour, so an open editor keeps its new ones). Not
+     * while logs are kept aside: they may be theirs.
+     */
     fun sweep(keep: Set<String>) {
-        val cutoff = System.currentTimeMillis() - 60 * 60 * 1000L
-        dir.listFiles()?.forEach { f ->
-            if (f.name !in keep && f.lastModified() < cutoff) synchronized(lock) { f.delete() }
-        }
+        unneeded(dir, keep, System.currentTimeMillis() - 60 * 60 * 1000L, logsOpen()).forEach { synchronized(lock) { it.delete() } }
     }
 
     /**
@@ -169,5 +177,11 @@ class PhotoStore(private val context: Context, private val keys: DataKeyStore) {
 
     companion object {
         const val MAX_SIDE = 2560
+
+        /** The files in the photo folder [dir] that can go: not in [keep], older than [before], the logs open and none kept aside. */
+        internal fun unneeded(dir: File, keep: Set<String>, before: Long, logsOpen: Boolean): List<File> {
+            if (!logsOpen || LogRepository.hasAside(dir.absoluteFile.parentFile)) return emptyList()
+            return dir.listFiles().orEmpty().filter { it.name !in keep && it.lastModified() < before }
+        }
     }
 }

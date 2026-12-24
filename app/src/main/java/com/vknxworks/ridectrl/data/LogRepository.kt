@@ -3,8 +3,10 @@ package com.vknxworks.ridectrl.data
 import android.content.Context
 import com.vknxworks.ridectrl.data.crypto.DataKeyStore
 import com.vknxworks.ridectrl.data.crypto.SealedFile
+import com.vknxworks.ridectrl.data.crypto.freeName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -53,10 +55,23 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
     var onChanged: (AppData) -> Unit = {}
 
     init {
-        scope.launch(Dispatchers.IO) { open() }
+        scope.launch(Dispatchers.IO) {
+            open()
+            // The phone's secure storage can be busy for a moment: tried again by itself, further and further apart.
+            for (pause in RETRIES) {
+                if (!_unreadable.value) break
+                delay(pause)
+                if (_unreadable.value) {
+                    keys.reset()
+                    open()
+                }
+            }
+        }
     }
 
     private suspend fun open() = writeLock.withLock {
+        // Opened, or started empty, in the meantime.
+        if (_ready.value && !_unreadable.value) return@withLock
         val loaded = load(file, keys, migrate = true)
         if (loaded != null) _data.value = loaded
         _unreadable.value = loaded == null
@@ -108,14 +123,20 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
     /**
      * Gives up on saved logs that can't be opened and starts empty, so a backup can be restored. With [keep]
      * the file is set aside as `data.json.unreadable` (and the key file as `data.key.unreadable`) instead of
-     * deleted. Does nothing unless the logs are [unreadable].
+     * deleted, and the photos stay too ([hasAside]). Does nothing unless the logs are [unreadable], and nothing
+     * changes when the file can't be moved.
      */
     suspend fun startEmpty(keep: Boolean) = withContext(Dispatchers.IO) {
         writeLock.withLock {
             if (!_unreadable.value) return@withLock
-            runCatching {
-                if (keep) setAside(file) else file.delete()
-                File(file.parentFile, TMP).delete()
+            // A save that was cut off may be the newest copy there is: kept as well.
+            val tmp = File(file.parentFile, TMP)
+            if (keep) {
+                if (file.exists() && !setAside(file)) return@withLock
+                if (tmp.exists()) setAside(tmp)
+            } else {
+                if (file.exists() && !file.delete()) return@withLock
+                tmp.delete()
             }
             // A key that still works stays (the photos are sealed with it); one that's gone makes way for a new one.
             if (keys.get(create = false) == null) keys.discard(keep)
@@ -128,15 +149,18 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
         private const val FILE = "data.json"
         private const val TMP = "data.json.tmp"
         private const val ASIDE = "data.json.unreadable"
+        private val RETRIES = listOf(1_000L, 4_000L, 15_000L, 60_000L)
+
+        /** Logs (or their key) that couldn't be opened are kept aside in [dir]. When that can't be told: yes. */
+        internal fun hasAside(dir: File?): Boolean {
+            val names = dir?.list() ?: return true
+            return names.any { it.startsWith(ASIDE) || it.startsWith(DataKeyStore.ASIDE) }
+        }
 
         private fun decode(bytes: ByteArray): AppData = dataJson.decodeFromString(AppData.serializer(), String(bytes, Charsets.UTF_8))
 
         /** Moves an unreadable file out of the way without deleting it (or an earlier one set aside). */
-        private fun setAside(file: File) {
-            var aside = File(file.parentFile, ASIDE)
-            if (aside.exists()) aside = File(file.parentFile, "$ASIDE.${System.currentTimeMillis()}")
-            file.renameTo(aside)
-        }
+        private fun setAside(file: File): Boolean = file.renameTo(freeName(File(file.parentFile, ASIDE)))
 
         /** The contents of a sealed or ordinary store file, or null when it's sealed and can't be opened. */
         private fun plainOf(bytes: ByteArray, keys: DataKeyStore): ByteArray? {
@@ -175,9 +199,8 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
         }
 
         /**
-         * Reads the store. Null means the file is encrypted and can't be opened; it is left untouched. An
-         * ordinary or opened file that doesn't read as logs is kept aside instead of being overwritten, and
-         * the store starts empty, as before. With [migrate] (the app's one load at start) an ordinary file
+         * Reads the store. Null means the file can't be read, can't be opened or doesn't read as logs; it is left
+         * untouched, and never taken for an empty garage. With [migrate] (the app's one load at start) an ordinary file
          * that reads fine is then replaced by its encrypted copy; if that fails for any reason the ordinary
          * file simply stays in use.
          */
@@ -187,16 +210,14 @@ class LogRepository(context: Context, private val scope: CoroutineScope, private
             val bytes = try {
                 file.readBytes()
             } catch (e: Exception) {
-                if (migrate) runCatching { setAside(file) }
-                return AppData()
+                return null
             }
             val sealed = SealedFile.isSealed(bytes)
             val plain = plainOf(bytes, keys) ?: return null
             val data = try {
                 decode(plain)
             } catch (e: Exception) {
-                if (migrate) runCatching { setAside(file) }
-                return AppData()
+                return null
             }
             if (migrate && !sealed) {
                 try {

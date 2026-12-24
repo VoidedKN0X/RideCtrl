@@ -33,7 +33,7 @@ class AppContainer(val context: Context) {
     /** The key that encrypts the logs and photos at rest; itself kept by the Android Keystore. */
     val dataKey = DataKeyStore(context.filesDir, KeystoreWrapper("ridectrl_data_at_rest"))
     val logs = LogRepository(context, appScope, dataKey)
-    val photos = PhotoStore(context, dataKey)
+    val photos = PhotoStore(context, dataKey, logsOpen = { logs.ready.value && !logs.unreadable.value })
 
     /** An action from a launcher shortcut or a reminder, waiting for the UI to open it. */
     val pendingAction = MutableStateFlow<String?>(null)

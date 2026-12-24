@@ -1,5 +1,8 @@
 package com.vknxworks.ridectrl.ui.maintenance
 
+import com.vknxworks.ridectrl.ui.components.KeptList
+import com.vknxworks.ridectrl.ui.components.KeptParts
+import com.vknxworks.ridectrl.ui.components.KeptSet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -240,13 +243,13 @@ fun ServiceEditScreen(vehicleId: String, id: String?, itemId: String?) {
 
     var date by rememberSaveable { mutableStateOf(old?.date ?: today()) }
     var odo by rememberSaveable { mutableStateOf(fmt.distanceInput(old?.odometer ?: if (old == null) data.currentKm(vehicleId) else null)) }
-    var done by remember { mutableStateOf(old?.itemIds?.toSet() ?: setOfNotNull(itemId)) }
-    var used by remember { mutableStateOf(old?.parts ?: emptyList()) }
+    var done by rememberSaveable(saver = KeptSet) { mutableStateOf<Set<String>>(old?.itemIds?.toSet() ?: setOfNotNull(itemId)) }
+    var used by rememberSaveable(saver = KeptParts) { mutableStateOf<List<com.vknxworks.ridectrl.data.PartUse>>(old?.parts ?: emptyList()) }
     var otherParts by rememberSaveable { mutableStateOf(fmt.moneyInput(old?.otherPartsCost)) }
     var labour by rememberSaveable { mutableStateOf(fmt.moneyInput(old?.labourCost)) }
     var doneBy by rememberSaveable { mutableStateOf(old?.doneBy ?: DoneBy.ME) }
     var shop by rememberSaveable { mutableStateOf(old?.shop ?: "") }
-    var photos by remember { mutableStateOf(old?.photos ?: emptyList()) }
+    var photos by rememberSaveable(saver = KeptList) { mutableStateOf<List<String>>(old?.photos ?: emptyList()) }
     var notes by rememberSaveable { mutableStateOf(old?.notes ?: "") }
 
     val odoKm = parseNumber(odo)?.let { fmt.userToKm(it) }
