@@ -92,6 +92,7 @@
     <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
+    <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Next</string>
     <string name="lock_done">Done</string>
@@ -521,6 +522,12 @@
     <string name="backup_restore_sub">A .zip or encrypted .ridectrl backup</string>
     <string name="backup_saved">Backup saved</string>
     <string name="backup_save_failed">Couldn\'t save the file</string>
+    <string name="backup_password_gone">Nothing saved: the password was lost. Please start the backup again.</string>
+    <string name="backup_not_whole_title">Backup saved, but not complete</string>
+    <plurals name="backup_not_whole">
+        <item quantity="one">%1$d photo can\'t be opened now, or is gone, and isn\'t in it. Everything else is.</item>
+        <item quantity="other">%1$d photos can\'t be opened now, or are gone, and aren\'t in it. Everything else is.</item>
+    </plurals>
     <string name="backup_password_title">Backup password</string>
     <string name="backup_password_body">At least %1$d characters. It can\'t be recovered: without it the backup can\'t be opened.</string>
     <string name="password">Password</string>
@@ -756,6 +763,7 @@
     <string name="auto_backup_problem_logs">The last try was skipped: your logs can\'t be opened.</string>
     <string name="auto_backup_problem_password">The last try failed: the saved password couldn\'t be read. Turn encryption off and on again.</string>
     <string name="auto_backup_problem_write">The last try failed while writing the file.</string>
+    <string name="auto_backup_problem_photos">The last backup was made without some photos: they can\'t be opened now, or are gone. Its name has \"incomplete\" in it, and no complete backup is removed for it.</string>
     <string name="pulse_appearance">Appearance</string>
     <string name="pulse_wallpaper">Colour from wallpaper</string>
     <string name="pulse_wallpaper_subtitle">Use your wallpaper\'s colour as the accent instead of this app\'s own</string>
@@ -829,4 +837,14 @@
     <string name="lock_reset_keep_confirm">Reset the lock</string>
     <string name="lock_try_again">Try again</string>
     <string name="lock_try_pin">Enter the PIN anyway</string>
+    <string name="settings_file_unreadable">Not possible now: your settings can\'t be read. Open the app again to try again or start over.</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over with the standard settings?</string>
+    <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
 </resources>

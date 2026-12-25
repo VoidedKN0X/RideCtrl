@@ -1,5 +1,7 @@
 package com.vknxworks.ridectrl
 
+import com.vknxworks.ridectrl.ui.lock.AppLock
+import com.vknxworks.ridectrl.ui.components.SettingsNotice
 import android.content.Intent
 import android.os.Bundle
 import com.vknxworks.ridectrl.reminders.Reminders
@@ -67,7 +69,10 @@ class MainActivity : ComponentActivity() {
             }
             RideCtrlTheme(dark) {
                 // Nothing of the app is shown while the app lock is locked.
-                AppLockGate { AppRoot() }
+                AppLockGate {
+                    AppRoot()
+                    if (AppLock.request == null) SettingsNotice(c.settings.safe)
+                }
             }
         }
     }

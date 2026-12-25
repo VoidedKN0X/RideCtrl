@@ -1,4 +1,8 @@
 package com.vknxworks.ridectrl.ui.settings
+import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.vknxworks.ridectrl.ui.components.NoAutofill
 
 import android.widget.Toast
@@ -84,11 +88,15 @@ fun BackupScreen() {
     var busy by remember { mutableStateOf(false) }
     var askEncrypt by remember { mutableStateOf(false) }
     var password by remember { mutableStateOf<CharArray?>(null) }
+    // Android can end RideCtrl behind the file page. The password is gone then, on purpose; that there was one isn't.
+    var encryptedAsked by rememberSaveable { mutableStateOf(false) }
     var restoreBytes by remember { mutableStateOf<ByteArray?>(null) }
     var askRestorePassword by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<ReadBackup?>(null) }
     var problem by remember { mutableStateOf<Int?>(null) }
-    var csvLog by remember { mutableStateOf(CsvExport.Log.FUEL) }
+    // A backup was saved without this many photos.
+    var notWhole by remember { mutableStateOf<Int?>(null) }
+    var csvLog by rememberSaveable { mutableStateOf(CsvExport.Log.FUEL) }
 
     fun toast(res: Int) = Toast.makeText(context, context.getString(res), Toast.LENGTH_SHORT).show()
 
@@ -96,19 +104,35 @@ fun BackupScreen() {
         val pw = password
         password = null
         if (uri == null) { pw?.fill('\u0000'); return@rememberLauncherForActivityResult }
+        if (encryptedAsked && pw == null) {
+            // Never an unencrypted file in place of an encrypted one. An older backup you picked stays; an empty new file goes.
+            scope.launch(Dispatchers.IO) { discardEmpty(context, uri) }
+            Toast.makeText(context, R.string.backup_password_gone, Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
+        // Your settings are part of it.
+        if (c.settings.safe.unreadable.value) {
+            toast(R.string.settings_file_unreadable)
+            pw?.fill('\u0000')
+            return@rememberLauncherForActivityResult
+        }
         busy = true
         scope.launch {
             val settings = c.settings.stored.first()
-            val ok = withContext(Dispatchers.IO) {
+            val missing = withContext(Dispatchers.IO) {
                 runCatching {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
                         BackupFile.write(out, c.logs.data.value, settings, { name -> c.photos.read(name) }, pw)
                     } ?: error("no file")
-                }.isSuccess
+                }.getOrNull()
             }
             pw?.fill('\u0000')
             busy = false
-            toast(if (ok) R.string.backup_saved else R.string.backup_save_failed)
+            when (missing) {
+                null -> toast(R.string.backup_save_failed)
+                0 -> toast(R.string.backup_saved)
+                else -> notWhole = missing
+            }
         }
     }
 
@@ -155,6 +179,11 @@ fun BackupScreen() {
 
     val csv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
+        // The currency comes from them.
+        if (c.settings.safe.unreadable.value) {
+            toast(R.string.settings_file_unreadable)
+            return@rememberLauncherForActivityResult
+        }
         val log = csvLog
         scope.launch {
             val settings = c.settings.stored.first()
@@ -204,7 +233,11 @@ fun BackupScreen() {
         }
         val old = settings.autoBackupFolder
         scope.launch {
-            c.settings.update { it.copy(autoBackupFolder = uri.toString(), autoBackup = if (it.autoBackup == AutoBackupEvery.OFF) AutoBackupEvery.WEEKLY else it.autoBackup) }
+            if (!c.settings.update { it.copy(autoBackupFolder = uri.toString(), autoBackup = if (it.autoBackup == AutoBackupEvery.OFF) AutoBackupEvery.WEEKLY else it.autoBackup) }) {
+                // The folder from before stays the one, with its access.
+                toast(R.string.settings_unreadable_failed)
+                return@launch
+            }
             // The old folder's access isn't needed any more.
             if (old != null && old != uri.toString()) {
                 runCatching { context.contentResolver.releasePersistableUriPermission(android.net.Uri.parse(old), flags) }
@@ -228,6 +261,7 @@ fun BackupScreen() {
 
     fun startBackup(encrypted: Boolean) {
         AppLock.expectReturn()
+        encryptedAsked = encrypted
         val date = LocalDate.now().toString()
         save.launch(if (encrypted) "RideCtrl-$date.ridectrl" else "RideCtrl-$date.zip")
     }
@@ -410,6 +444,10 @@ fun BackupScreen() {
             onDismiss = { pending = null },
         ) {
             pending = null
+            if (c.settings.safe.unreadable.value) {
+                toast(R.string.settings_file_unreadable)
+                return@ConfirmDialog
+            }
             busy = true
             scope.launch {
                 val restored = withContext(Dispatchers.IO) {
@@ -425,11 +463,20 @@ fun BackupScreen() {
                     toast(R.string.not_saved)
                     return@launch
                 }
-                c.settings.update { m.applyTo(it) }
+                val ok = c.settings.update { m.applyTo(it) }
                 busy = false
-                toast(R.string.restore_done)
+                toast(if (ok) R.string.restore_done else R.string.not_saved)
             }
         }
+    }
+
+    notWhole?.let { n ->
+        CtrlAlertDialog(
+            onDismissRequest = { notWhole = null },
+            title = { Text(stringResource(R.string.backup_not_whole_title)) },
+            text = { Text(pluralStringResource(R.plurals.backup_not_whole, n, n)) },
+            confirmButton = { TextButton(onClick = { notWhole = null }) { Text(stringResource(R.string.lock_ok)) } },
+        )
     }
 
     problem?.let { reason ->
@@ -496,6 +543,13 @@ private fun folderName(uri: String): String = runCatching {
     id.substringAfter(':').ifBlank { id }
 }.getOrDefault(uri)
 
+/** Removes the file at [uri] when there's nothing in it: the file page made it and nothing was written. */
+private fun discardEmpty(context: Context, uri: Uri) {
+    runCatching {
+        if (context.contentResolver.openInputStream(uri)?.use { it.read() } == -1) DocumentsContract.deleteDocument(context.contentResolver, uri)
+    }
+}
+
 /** What the last automatic backup did, under the group. */
 @Composable
 private fun autoFooter(status: AutoBackup.Status, hasFolder: Boolean): String {
@@ -510,6 +564,7 @@ private fun autoFooter(status: AutoBackup.Status, hasFolder: Boolean): String {
                     AutoBackup.Problem.LOGS_UNREADABLE -> R.string.auto_backup_problem_logs
                     AutoBackup.Problem.NO_PASSWORD -> R.string.auto_backup_problem_password
                     AutoBackup.Problem.WRITE_FAILED -> R.string.auto_backup_problem_write
+                    AutoBackup.Problem.PHOTOS_MISSING -> R.string.auto_backup_problem_photos
                 },
             )
         }

@@ -83,6 +83,7 @@
     <string name="lock_pin_too_easy">Trop facile à deviner. Choisissez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code PIN. Réessayez.</string>
+    <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Suivant</string>
     <string name="lock_done">OK</string>
@@ -480,6 +481,12 @@
     <string name="backup_restore_sub">Une sauvegarde .zip ou .ridectrl chiffrée</string>
     <string name="backup_saved">Sauvegarde enregistrée</string>
     <string name="backup_save_failed">Impossible d\'enregistrer le fichier</string>
+    <string name="backup_password_gone">Rien enregistré : le mot de passe a été perdu. Relancez la sauvegarde.</string>
+    <string name="backup_not_whole_title">Sauvegarde enregistrée, mais incomplète</string>
+    <plurals name="backup_not_whole">
+        <item quantity="one">%1$d photo ne peut pas être ouverte pour l\'instant ou n\'existe plus, et n\'y est pas. Tout le reste y est.</item>
+        <item quantity="other">%1$d photos ne peuvent pas être ouvertes pour l\'instant ou n\'existent plus, et n\'y sont pas. Tout le reste y est.</item>
+    </plurals>
     <string name="backup_password_title">Mot de passe de la sauvegarde</string>
     <string name="backup_password_body">Au moins %1$d caractères. Il ne peut pas être récupéré : sans lui, la sauvegarde ne peut pas être ouverte.</string>
     <string name="password">Mot de passe</string>
@@ -702,6 +709,7 @@
     <string name="auto_backup_problem_logs">Le dernier essai a été ignoré : vos journaux ne peuvent pas être ouverts.</string>
     <string name="auto_backup_problem_password">Le dernier essai a échoué : le mot de passe enregistré n\'a pas pu être lu. Désactivez puis réactivez le chiffrement.</string>
     <string name="auto_backup_problem_write">Le dernier essai a échoué pendant l\'écriture du fichier.</string>
+    <string name="auto_backup_problem_photos">La dernière sauvegarde a été faite sans certaines photos : elles ne peuvent pas être ouvertes pour l\'instant ou n\'existent plus. Son nom contient « incomplete », et aucune sauvegarde complète n\'est supprimée pour elle.</string>
     <string name="pulse_appearance">Apparence</string>
     <string name="pulse_wallpaper">Couleur du fond d\'écran</string>
     <string name="pulse_wallpaper_subtitle">Utiliser la couleur de votre fond d\'écran comme couleur d\'accent au lieu de celle de l\'app</string>
@@ -775,4 +783,14 @@
     <string name="lock_reset_keep_confirm">Réinitialiser</string>
     <string name="lock_try_again">Réessayer</string>
     <string name="lock_try_pin">Saisir quand même le code PIN</string>
+    <string name="settings_file_unreadable">Impossible pour le moment : vos réglages ne peuvent pas être lus. Rouvrez l\'app pour réessayer ou recommencer.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

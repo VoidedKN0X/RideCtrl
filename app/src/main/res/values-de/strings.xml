@@ -83,6 +83,7 @@
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Weiter</string>
     <string name="lock_done">Fertig</string>
@@ -480,6 +481,12 @@
     <string name="backup_restore_sub">Eine .zip- oder verschlüsselte .ridectrl-Sicherung</string>
     <string name="backup_saved">Sicherung gespeichert</string>
     <string name="backup_save_failed">Datei konnte nicht gespeichert werden</string>
+    <string name="backup_password_gone">Nichts gespeichert: Das Passwort ging verloren. Starte die Sicherung erneut.</string>
+    <string name="backup_not_whole_title">Sicherung gespeichert, aber nicht vollständig</string>
+    <plurals name="backup_not_whole">
+        <item quantity="one">%1$d Foto lässt sich gerade nicht öffnen oder ist weg und fehlt darin. Alles andere ist enthalten.</item>
+        <item quantity="other">%1$d Fotos lassen sich gerade nicht öffnen oder sind weg und fehlen darin. Alles andere ist enthalten.</item>
+    </plurals>
     <string name="backup_password_title">Passwort der Sicherung</string>
     <string name="backup_password_body">Mindestens %1$d Zeichen. Es kann nicht wiederhergestellt werden: Ohne es lässt sich die Sicherung nicht öffnen.</string>
     <string name="password">Passwort</string>
@@ -702,6 +709,7 @@
     <string name="auto_backup_problem_logs">Der letzte Versuch wurde übersprungen: Deine Protokolle lassen sich nicht öffnen.</string>
     <string name="auto_backup_problem_password">Der letzte Versuch ist fehlgeschlagen: Das gespeicherte Passwort konnte nicht gelesen werden. Schalte die Verschlüsselung aus und wieder ein.</string>
     <string name="auto_backup_problem_write">Der letzte Versuch ist beim Schreiben der Datei fehlgeschlagen.</string>
+    <string name="auto_backup_problem_photos">Die letzte Sicherung wurde ohne einige Fotos gemacht: Sie lassen sich gerade nicht öffnen oder sind weg. In ihrem Namen steht \"incomplete\", und keine vollständige Sicherung wird dafür entfernt.</string>
     <string name="pulse_appearance">Darstellung</string>
     <string name="pulse_wallpaper">Farbe vom Hintergrundbild</string>
     <string name="pulse_wallpaper_subtitle">Nutze die Farbe deines Hintergrundbilds als Akzentfarbe statt der eigenen Farbe der App</string>
@@ -775,4 +783,14 @@
     <string name="lock_reset_keep_confirm">Zurücksetzen</string>
     <string name="lock_try_again">Erneut versuchen</string>
     <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="settings_file_unreadable">Geht gerade nicht: Deine Einstellungen können nicht gelesen werden. Öffne die App erneut, um es noch einmal zu versuchen oder neu zu beginnen.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

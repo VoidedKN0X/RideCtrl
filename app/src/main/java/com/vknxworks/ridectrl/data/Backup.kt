@@ -75,9 +75,10 @@ object BackupFile {
 
     /**
      * Writes a backup. [readPhoto] gives a photo's JPEG bytes by file name (decrypted when it's encrypted at
-     * rest), or null when there's no such file; the backup holds ordinary JPEGs, as always.
+     * rest), or null when there's no such file; the backup holds ordinary JPEGs, as always. Gives how many photos
+     * aren't in it, because they are gone or can't be opened now: whoever calls this has to say so.
      */
-    fun write(out: OutputStream, data: AppData, settings: AppSettings, readPhoto: (String) -> ByteArray?, password: CharArray?) {
+    fun write(out: OutputStream, data: AppData, settings: AppSettings, readPhoto: (String) -> ByteArray?, password: CharArray?): Int {
         val manifest = BackupManifest(
             created = System.currentTimeMillis(),
             data = data,
@@ -88,25 +89,34 @@ object BackupFile {
             warnDays = settings.warnDays,
             warnKm = settings.warnKm,
         )
-        if (password == null) {
+        return if (password == null) {
             writeZip(out, manifest, data.photoNames(), readPhoto)
         } else {
             // AES-GCM seals the zip in one go, so it has to be in memory once; it's encrypted straight from the
             // buffer it was written to and written out in parts, without the extra copies made before.
             val buf = ZipBuffer()
-            writeZip(buf, manifest, data.photoNames(), readPhoto)
+            val missing = writeZip(buf, manifest, data.photoNames(), readPhoto)
             encryptTo(out, buf.bytes(), buf.size(), password)
+            missing
         }
     }
 
-    private fun writeZip(out: OutputStream, manifest: BackupManifest, photos: Set<String>, readPhoto: (String) -> ByteArray?) {
+    /** A photo's bytes, or null when it's gone or can't be opened now. One bad photo mustn't stop every backup. */
+    internal fun photoOrNull(name: String, readPhoto: (String) -> ByteArray?): ByteArray? =
+        if (!safeName(name)) null else try { readPhoto(name) } catch (_: Exception) { null }
+
+    /** Gives how many of [photos] aren't in it: whoever calls this has to say so. */
+    private fun writeZip(out: OutputStream, manifest: BackupManifest, photos: Set<String>, readPhoto: (String) -> ByteArray?): Int {
+        var missing = 0
         val zip = ZipOutputStream(out)
         zip.putNextEntry(ZipEntry("ridectrl.json"))
         zip.write(dataJson.encodeToString(BackupManifest.serializer(), manifest).toByteArray())
         zip.closeEntry()
         photos.forEach { name ->
-            val bytes = if (safeName(name)) readPhoto(name) else null
-            if (bytes != null) {
+            val bytes = photoOrNull(name, readPhoto)
+            if (bytes == null) {
+                missing++
+            } else {
                 zip.putNextEntry(ZipEntry("photos/$name"))
                 zip.write(bytes)
                 zip.closeEntry()
@@ -114,6 +124,7 @@ object BackupFile {
         }
         zip.finish()
         zip.flush()
+        return missing
     }
 
     /** True when the stream starts like an encrypted backup. */

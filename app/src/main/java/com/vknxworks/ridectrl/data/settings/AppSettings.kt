@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.ridectrl.R
@@ -14,13 +12,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "ridectrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "ridectrl")
 
 /** How long RideCtrl can be in the background before the app lock asks again (-1: only after a restart). */
 enum class LockTimeout(@StringRes val label: Int, val millis: Long) {
@@ -102,14 +100,18 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val autoBackupKeep = stringPreferencesKey("auto_backup_keep")
     }
 
-    /** The saved settings; if the settings file can't be read, the defaults instead of a crash. */
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
+    /** The settings file. While it can't be read, no automatic backup is made or removed. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/ridectrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.autoBackup] = AutoBackupEvery.OFF.name
     }
+
+    private val prefs: Flow<Preferences> = safe.dataOrCautious
 
     val settings: StateFlow<AppSettings> = prefs
         .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
 
     /** The stored settings as they're read and changed, without [settings]' placeholder defaults at start-up. */
     val stored: Flow<AppSettings> = prefs.map { it.toSettings() }
@@ -134,10 +136,13 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     /** The saved settings read straight from disk (reminder alarms run without the UI). */
     suspend fun current(): AppSettings = stored.first()
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
+    /** The same, or null while they can't be read: then what is planned stays as it is. */
+    suspend fun known(): AppSettings? = prefs.first().takeIf { it !== safe.cautious }?.toSettings()
+
+    /** Saves a change. False when that isn't possible: then nothing changed. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
         try {
-            context.appDataStore.edit { p ->
+            safe.edit { p ->
                 val s = transform(p.toSettings())
                 p[K.distance] = s.distance.name
                 p[K.volume] = s.volume.name
@@ -154,8 +159,10 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 if (s.autoBackupFolder != null) p[K.autoBackupFolder] = s.autoBackupFolder else p.remove(K.autoBackupFolder)
                 p[K.autoBackupKeep] = s.autoBackupKeep.toString()
             }
-        } catch (e: IOException) {
-            // Nothing to do: the settings stay as they were.
+            return true
+        } catch (_: IOException) {
+            // The settings stay as they were.
+            return false
         }
     }
 }

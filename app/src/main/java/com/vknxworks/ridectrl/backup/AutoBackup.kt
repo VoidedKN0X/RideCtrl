@@ -50,12 +50,27 @@ object AutoBackup {
     /** Our own file names: "RideCtrl-auto-2026-11-21-0330.zip" or ".ridectrl". Only these are ever removed. */
     const val PREFIX = "RideCtrl-auto-"
     private val NAME = Regex("""RideCtrl-auto-\d{4}-\d{2}-\d{2}-\d{4}\.(zip|ridectrl)""")
+    /** In the name of one that misses photos which couldn't be opened, so it's never taken for a whole one. */
+    private const val INCOMPLETE = "-incomplete"
     private val STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")
     /** A backup still being written (or one that was cut off) has this after its final name. */
     const val PART = ".part"
 
     /** One of RideCtrl's finished automatic backups: only these count towards "keep the newest". */
     fun isBackupName(name: String): Boolean = NAME.matches(name)
+
+    fun isIncompleteName(name: String): Boolean = INCOMPLETE in name && NAME.matches(name.replaceFirst(INCOMPLETE, ""))
+
+    /**
+     * Which of [names] go after a backup that was [whole] or not: of each kind the newest [keep] stay. After one that isn't
+     * whole no whole one goes, and the oldest incomplete one stays too: it may have the most in it.
+     */
+    internal fun surplus(names: List<String>, keep: Int, whole: Boolean): List<String> {
+        // The names sort by date and time.
+        fun old(some: List<String>) = some.sortedDescending().drop(keep.coerceAtLeast(1))
+        val incomplete = names.filter(::isIncompleteName).sorted()
+        return if (whole) old(names.filter(::isBackupName)) + old(incomplete) else old(incomplete.drop(1))
+    }
 
     /** A cut-off automatic backup: removed at the next good backup, never counted as one. */
     fun isStalePart(name: String): Boolean = name.endsWith(PART) && NAME.matches(name.removeSuffix(PART))
@@ -66,7 +81,9 @@ object AutoBackup {
         } ?: false
     }.getOrDefault(false)
 
-    enum class Problem { NO_FOLDER, FOLDER_GONE, LOGS_UNREADABLE, NO_PASSWORD, WRITE_FAILED }
+    enum class Problem { NO_FOLDER, FOLDER_GONE, LOGS_UNREADABLE, NO_PASSWORD, WRITE_FAILED,
+        /** The backup was made, without photos that couldn't be opened. */
+        PHOTOS_MISSING }
 
     /** When the last automatic backup was made (epoch millis), and what went wrong with the last try, if anything. */
     data class Status(val lastOk: Long?, val lastTry: Long?, val problem: Problem?)
@@ -93,8 +110,9 @@ object AutoBackup {
     suspend fun schedule(context: Context) {
         val am = context.getSystemService(AlarmManager::class.java) ?: return
         val pi = runIntent(context)
-        val s = context.container.settings.current()
-        if (s.autoBackup == AutoBackupEvery.OFF || s.autoBackupFolder == null) {
+        val s = context.container.settings.known()
+        // While the settings can't be read the nightly check goes on, and does nothing until they can.
+        if (s != null && (s.autoBackup == AutoBackupEvery.OFF || s.autoBackupFolder == null)) {
             am.cancel(pi)
             return
         }
@@ -117,12 +135,8 @@ object AutoBackup {
         val problem = write(context, s)
         prefs.edit().apply {
             putLong(KEY_LAST_TRY, System.currentTimeMillis())
-            if (problem == null) {
-                putLong(KEY_LAST, System.currentTimeMillis())
-                remove(KEY_LAST_ERROR)
-            } else {
-                putString(KEY_LAST_ERROR, problem.name)
-            }
+            if (problem == null || problem == Problem.PHOTOS_MISSING) putLong(KEY_LAST, System.currentTimeMillis())
+            if (problem == null) remove(KEY_LAST_ERROR) else putString(KEY_LAST_ERROR, problem.name)
         }.apply()
         problem
     }
@@ -138,7 +152,9 @@ object AutoBackup {
         val parent = runCatching {
             DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         }.getOrNull() ?: return Problem.FOLDER_GONE
-        val name = PREFIX + LocalDateTime.now().format(STAMP) + if (password != null) ".ridectrl" else ".zip"
+        val stamp = PREFIX + LocalDateTime.now().format(STAMP)
+        val end = if (password != null) ".ridectrl" else ".zip"
+        val name = stamp + end
         // Written as "<name>.part" and renamed only once it's complete, so a backup cut off half-way (the phone
         // restarting, the system stopping RideCtrl) never looks like a real one and can't push a good one out.
         fun create(displayName: String): Uri? = try {
@@ -157,32 +173,35 @@ object AutoBackup {
             }
         }
         if (partDoc == null) partial = false
-        val doc: Uri = partDoc ?: create(name) ?: run {
+        // Without renaming, the name has to be right from the start.
+        fun wholeNow() = data.photoNames().all { BackupFile.photoOrNull(it) { n -> c.photos.read(n) } != null }
+        val doc: Uri = partDoc ?: create(if (wholeNow()) name else stamp + INCOMPLETE + end) ?: run {
             password?.fill('\u0000')
             return Problem.FOLDER_GONE
         }
-        val ok = try {
+        val missing = try {
             resolver.openOutputStream(doc, "wt")?.use { out ->
                 BackupFile.write(out, data, settings, { n -> c.photos.read(n) }, password)
-            } != null
+            }
         } catch (e: Exception) {
-            false
+            null
         } finally {
             password?.fill('\u0000')
         }
-        val done = ok && (!partial || runCatching { DocumentsContract.renameDocument(resolver, doc, name) }.getOrNull() != null)
+        val whole = missing == 0
+        val done = missing != null && (!partial || runCatching { DocumentsContract.renameDocument(resolver, doc, if (whole) name else stamp + INCOMPLETE + end) }.getOrNull() != null)
         if (!done) {
             // A half-written file is no backup: it goes, so it can't be mistaken for one.
             runCatching { DocumentsContract.deleteDocument(resolver, doc) }
             return Problem.WRITE_FAILED
         }
         // After an empty start the older backups may be the only copy of the logs from before: none goes while those are kept aside.
-        if (!com.vknxworks.ridectrl.data.LogRepository.hasAside(context.filesDir)) prune(context, tree, keep)
-        return null
+        if (!com.vknxworks.ridectrl.data.LogRepository.hasAside(context.filesDir)) prune(context, tree, keep, whole)
+        return if (whole) null else Problem.PHOTOS_MISSING
     }
 
-    /** Removes RideCtrl's own older automatic backups in the folder beyond the newest [keep]. Nothing else is touched. */
-    private fun prune(context: Context, tree: Uri, keep: Int) {
+    /** Removes RideCtrl's own older automatic backups in the folder beyond the newest [keep] ([surplus]). Nothing else is touched. */
+    private fun prune(context: Context, tree: Uri, keep: Int, whole: Boolean) {
         val resolver = context.contentResolver
         val children = runCatching {
             DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
@@ -199,14 +218,14 @@ object AutoBackup {
                 while (cur.moveToNext()) {
                     val id = cur.getString(0) ?: continue
                     val n = cur.getString(1) ?: continue
-                    if (isBackupName(n)) ours += id to n
+                    if (isBackupName(n) || isIncompleteName(n)) ours += id to n
                     // Left over from a backup that was cut off: never a backup, never counted.
                     else if (isStalePart(n)) runCatching { DocumentsContract.deleteDocument(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, id)) }
                 }
             }
         }
-        // The names sort by date and time.
-        ours.sortedByDescending { it.second }.drop(keep.coerceAtLeast(1)).forEach { (id, _) ->
+        val old = surplus(ours.map { it.second }, keep, whole).toSet()
+        ours.filter { it.second in old }.forEach { (id, _) ->
             runCatching { DocumentsContract.deleteDocument(resolver, DocumentsContract.buildDocumentUriUsingTree(tree, id)) }
         }
     }

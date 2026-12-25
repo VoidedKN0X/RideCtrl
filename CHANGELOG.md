@@ -4,6 +4,22 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.5 (2026-12-25)
+
+Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, a made-up vehicle and photos, without internet and without a crash. **The backup with a password:** Android ended RideCtrl while the page to choose a file was open. 0.15.4 then wrote a file without encryption and said "Backup saved". This version wrote nothing, removed the empty file and said that the password was lost, with the app lock on and off. When nothing came in between, the file was encrypted. Such an old file without encryption was restored with this version. **The export for spreadsheets,** ended in the same way: 0.15.4 wrote the fuel log into the file for the parts inventory, this version the parts inventory. **A photo that was gone:** a backup made by hand and an automatic one both said so, and the complete automatic one stayed. **The app lock and settings:** updating from 0.15.4 with the lock on; turning the lock off and on again; damaged settings, which 0.15.4 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, both lock files damaged, and removing old automatic backups. **Not tried:** choosing another backup folder, an automatic backup during the night, a photo that is there but can't be opened, and a real fingerprint.
+
+### Security
+- **A backup with a password is never written without encryption any more.** With 0.15.4 that could happen when Android closed RideCtrl while you picked the file: the password was gone, the file was written as an ordinary one that anyone who has it can open, and RideCtrl still said "Backup saved". Now nothing is written then, and RideCtrl asks you to start again.
+- **If you have a backup with a password from an earlier version,** make a new one with this version, check that restoring it asks for your password, and only then delete the old one. An old file that restores without asking for a password isn't encrypted. RideCtrl can still restore it.
+
+### Fixed
+- **Settings that can't be read are no longer taken for the standard ones.** RideCtrl says so and lets you try again or start over. Until then RideCtrl hides itself in screenshots and recent apps, and makes and removes no automatic backups, and nothing is written over the damaged file.
+- **A damaged lock file no longer turns the app lock off.** RideCtrl keeps a second copy, and your PIN is checked with that. If both can't be read, the app stays locked.
+- **A backup says when photos aren't in it.** A photo whose file was gone was left out without a word, and one that couldn't be opened stopped every backup without saying why. RideCtrl now makes the backup, says how many photos are missing, and an automatic one gets "incomplete" in its name. No complete backup is removed for it.
+- **A CSV export always holds the log you chose.** When Android closed RideCtrl while you picked the file, it could hold another one, under the name of the one you chose. RideCtrl now remembers which one it was.
+- Choosing another backup folder only lets go of the old one once the new one is saved.
+- Turning the app lock off only counts once that is saved. When it can't be, the lock stays on, your PIN keeps working and RideCtrl says so.
+
 ## v0.15.4 (2026-12-24)
 
 Checked on a test phone (Galaxy S9) with test builds of 0.15.3 and this version, a made-up vehicle with a photo, and a test folder, without a crash. With the password's file missing and only a copy still being saved there, 0.15.3 wrote an automatic backup without encryption. After the update the vehicle, the photo and the password were still there; in the same situation the backup was encrypted, and with no usable password no backup was made and the page said so. A new password, and switching encryption off, worked as before. A photo of which only the copy being saved was left came back by itself. The missing files were made by hand: a phone that really can't finish a save was only imitated in the automatic tests.

@@ -72,6 +72,7 @@
     <string name="lock_pin_too_easy">Te makkelijk te raden. Kies een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
     <string name="lock_save_failed">De pincode kon niet bewaard worden. Probeer opnieuw.</string>
+    <string name="lock_off_failed">De vergrendeling kon niet worden uitgezet en staat nog aan. Probeer het opnieuw.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
@@ -469,6 +470,12 @@
     <string name="backup_restore_sub">Een .zip- of versleutelde .ridectrl-back-up</string>
     <string name="backup_saved">Back-up bewaard</string>
     <string name="backup_save_failed">Het bestand kon niet bewaard worden</string>
+    <string name="backup_password_gone">Niets bewaard: het wachtwoord ging verloren. Start de back-up opnieuw.</string>
+    <string name="backup_not_whole_title">Back-up bewaard, maar niet volledig</string>
+    <plurals name="backup_not_whole">
+        <item quantity="one">%1$d foto kan nu niet geopend worden of is weg, en zit er niet in. Al de rest wel.</item>
+        <item quantity="other">%1$d foto\'s kunnen nu niet geopend worden of zijn weg, en zitten er niet in. Al de rest wel.</item>
+    </plurals>
     <string name="backup_password_title">Wachtwoord voor de back-up</string>
     <string name="backup_password_body">Minstens %1$d tekens. Het kan niet teruggehaald worden: zonder kan de back-up niet geopend worden.</string>
     <string name="password">Wachtwoord</string>
@@ -686,6 +693,7 @@
     <string name="auto_backup_problem_logs">De laatste poging werd overgeslagen: je logboeken kunnen niet geopend worden.</string>
     <string name="auto_backup_problem_password">De laatste poging mislukte: het bewaarde wachtwoord kon niet gelezen worden. Zet versleuteling uit en weer aan.</string>
     <string name="auto_backup_problem_write">De laatste poging mislukte bij het schrijven van het bestand.</string>
+    <string name="auto_backup_problem_photos">De laatste back-up is gemaakt zonder enkele foto\'s: ze kunnen nu niet geopend worden of zijn weg. In de naam staat \"incomplete\", en er wordt geen volledige back-up voor verwijderd.</string>
     <string name="pulse_appearance">Weergave</string>
     <string name="pulse_wallpaper">Kleur uit je achtergrond</string>
     <string name="pulse_wallpaper_subtitle">Gebruik de kleur van je achtergrond als accentkleur in plaats van die van de app</string>
@@ -759,4 +767,14 @@
     <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
     <string name="lock_try_again">Opnieuw proberen</string>
     <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="settings_file_unreadable">Kan nu niet: je instellingen kunnen niet gelezen worden. Open de app opnieuw om het nog eens te proberen of opnieuw te beginnen.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>
