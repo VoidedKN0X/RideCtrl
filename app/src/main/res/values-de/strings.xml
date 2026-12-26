@@ -66,7 +66,7 @@
     <string name="lock_forgot">PIN vergessen?</string>
     <string name="lock_forgot_title">PIN vergessen?</string>
     <string name="lock_forgot_body">Die PIN kann nicht wiederhergestellt werden. RideCtrl löscht alle Fahrzeuge, Protokolle, Fotos und Einstellungen auf diesem Smartphone und schaltet die App-Sperre aus. Wenn du in eine Datei gesichert hast, kannst du danach alles daraus wiederherstellen. Wenn dein Smartphone eine Displaysperre hat, bestätigst du zuerst damit.</string>
-    <string name="lock_erase_failed">Die App-Sperre ist noch an: Etwas konnte nicht gelöscht werden. Versuche es erneut oder lösche den Speicher von RideCtrl in den Android-Einstellungen.</string>
+    <string name="lock_erase_failed">Die Sperre ist noch an: Nicht alles ist gelöscht. Versuche es erneut.</string>
     <string name="lock_forgot_confirm">Alles löschen und zurücksetzen</string>
     <string name="lock_reset_prompt_title">App-Sperre von RideCtrl zurücksetzen</string>
     <string name="lock_reset_prompt_subtitle">Bestätige mit der Displaysperre deines Smartphones, dass du es bist</string>
@@ -82,6 +82,7 @@
     <string name="lock_repeat_pin">Dieselbe PIN noch einmal eingeben</string>
     <string name="lock_pin_too_easy">Zu leicht zu erraten. Wähle eine weniger offensichtliche PIN.</string>
     <string name="lock_pin_mismatch">Die PINs stimmen nicht überein. Fang noch einmal an.</string>
+    <string name="lock_saving">Wird gespeichert…</string>
     <string name="lock_save_failed">PIN konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="lock_off_failed">Die Sperre konnte nicht ausgeschaltet werden und ist noch an. Versuche es noch einmal.</string>
     <string name="lock_ok">OK</string>
@@ -793,4 +794,5 @@
     <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
     <string name="settings_unreadable_back">Zurück</string>
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
+    <string name="setting_not_saved">Nicht gespeichert: Der Speicher ist vielleicht voll.</string>
 </resources>

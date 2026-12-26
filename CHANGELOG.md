@@ -4,6 +4,16 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.6 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into RideCtrl.
+- A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
+- In Settings, the rows with a switch have the same icon tile as the other rows.
+- **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+
 ## v0.15.5 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with test builds shrunk like the released ones, a made-up vehicle and photos, without internet and without a crash. **The backup with a password:** Android ended RideCtrl while the page to choose a file was open. 0.15.4 then wrote a file without encryption and said "Backup saved". This version wrote nothing, removed the empty file and said that the password was lost, with the app lock on and off. When nothing came in between, the file was encrypted. Such an old file without encryption was restored with this version. **The export for spreadsheets,** ended in the same way: 0.15.4 wrote the fuel log into the file for the parts inventory, this version the parts inventory. **A photo that was gone:** a backup made by hand and an automatic one both said so, and the complete automatic one stayed. **The app lock and settings:** updating from 0.15.4 with the lock on; turning the lock off and on again; damaged settings, which 0.15.4 silently replaced by the standard ones and this version says and keeps, with "Try again" and "Start over"; a damaged lock file, where the PIN still worked; and "Forgot PIN?" to the end. **Only in automatic tests:** a full storage, a lock that can't be turned off or reset because nothing can be saved, both lock files damaged, and removing old automatic backups. **Not tried:** choosing another backup folder, an automatic backup during the night, a photo that is there but can't be opened, and a real fingerprint.

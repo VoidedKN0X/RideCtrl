@@ -66,7 +66,7 @@
     <string name="lock_forgot">Code PIN oublié ?</string>
     <string name="lock_forgot_title">Vous avez oublié votre code PIN ?</string>
     <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. RideCtrl supprimera tous les véhicules, journaux, photos et paramètres sur ce téléphone et désactivera le verrouillage. Si vous avez fait une sauvegarde dans un fichier, vous pourrez tout restaurer ensuite. Si votre téléphone a un verrouillage d\'écran, vous le confirmerez d\'abord avec celui-ci.</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de RideCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="lock_forgot_confirm">Tout supprimer et réinitialiser</string>
     <string name="lock_reset_prompt_title">Réinitialiser le verrouillage de RideCtrl</string>
     <string name="lock_reset_prompt_subtitle">Utilisez le verrouillage d\'écran de votre téléphone pour confirmer votre identité</string>
@@ -82,6 +82,7 @@
     <string name="lock_repeat_pin">Saisissez à nouveau le même code PIN</string>
     <string name="lock_pin_too_easy">Trop facile à deviner. Choisissez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code PIN. Réessayez.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_ok">OK</string>
@@ -793,4 +794,5 @@
     <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé.</string>
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="setting_not_saved">Non enregistré : la mémoire est peut-être pleine.</string>
 </resources>

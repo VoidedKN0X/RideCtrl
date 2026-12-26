@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.ridectrl.R
 import com.vknxworks.ridectrl.container
+import com.vknxworks.ridectrl.data.ChosenFile
 import com.vknxworks.ridectrl.data.CostCategory
 import com.vknxworks.ridectrl.data.DocType
 import com.vknxworks.ridectrl.data.DueState
@@ -577,7 +578,7 @@ fun CostsScreen(vehicleId: String) {
                 runCatching {
                     val report = snapshot.yearReport(vehicleId, year) ?: error("no vehicle")
                     context.contentResolver.openOutputStream(uri, "wt")?.use { YearReportPdf.write(context, report, f, it) } ?: error("no file")
-                }.isSuccess
+                }.isSuccess.also { ok -> if (!ok) ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             }
             Toast.makeText(context, context.getString(if (ok) R.string.report_saved else R.string.report_failed), Toast.LENGTH_SHORT).show()
         }

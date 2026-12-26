@@ -1,7 +1,4 @@
 package com.vknxworks.ridectrl.ui.settings
-import android.content.Context
-import android.net.Uri
-import android.provider.DocumentsContract
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.vknxworks.ridectrl.ui.components.NoAutofill
 
@@ -53,6 +50,7 @@ import com.vknxworks.ridectrl.R
 import com.vknxworks.ridectrl.container
 import com.vknxworks.ridectrl.data.BackupException
 import com.vknxworks.ridectrl.data.BackupFile
+import com.vknxworks.ridectrl.data.ChosenFile
 import com.vknxworks.ridectrl.data.CsvExport
 import com.vknxworks.ridectrl.data.CsvImport
 import com.vknxworks.ridectrl.data.ReadBackup
@@ -106,13 +104,14 @@ fun BackupScreen() {
         if (uri == null) { pw?.fill('\u0000'); return@rememberLauncherForActivityResult }
         if (encryptedAsked && pw == null) {
             // Never an unencrypted file in place of an encrypted one. An older backup you picked stays; an empty new file goes.
-            scope.launch(Dispatchers.IO) { discardEmpty(context, uri) }
+            scope.launch(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             Toast.makeText(context, R.string.backup_password_gone, Toast.LENGTH_LONG).show()
             return@rememberLauncherForActivityResult
         }
         // Your settings are part of it.
         if (c.settings.safe.unreadable.value) {
             toast(R.string.settings_file_unreadable)
+            scope.launch(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             pw?.fill('\u0000')
             return@rememberLauncherForActivityResult
         }
@@ -124,7 +123,7 @@ fun BackupScreen() {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { out ->
                         BackupFile.write(out, c.logs.data.value, settings, { name -> c.photos.read(name) }, pw)
                     } ?: error("no file")
-                }.getOrNull()
+                }.getOrNull().also { if (it == null) ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             }
             pw?.fill('\u0000')
             busy = false
@@ -182,6 +181,7 @@ fun BackupScreen() {
         // The currency comes from them.
         if (c.settings.safe.unreadable.value) {
             toast(R.string.settings_file_unreadable)
+            scope.launch(Dispatchers.IO) { ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             return@rememberLauncherForActivityResult
         }
         val log = csvLog
@@ -191,7 +191,7 @@ fun BackupScreen() {
                 runCatching {
                     val text = CsvExport.build(c.logs.data.value, log, settings.currency)
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: error("no file")
-                }.isSuccess
+                }.isSuccess.also { ok -> if (!ok) ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             }
             toast(if (ok) R.string.csv_saved else R.string.backup_save_failed)
         }
@@ -463,9 +463,9 @@ fun BackupScreen() {
                     toast(R.string.not_saved)
                     return@launch
                 }
-                val ok = c.settings.update { m.applyTo(it) }
+                val ok = c.settings.update(quiet = true) { m.applyTo(it) }
                 busy = false
-                toast(if (ok) R.string.restore_done else R.string.not_saved)
+                toast(if (ok) R.string.restore_done else if (c.settings.safe.unreadable.value) R.string.settings_unreadable_failed else R.string.setting_not_saved)
             }
         }
     }
@@ -542,13 +542,6 @@ private fun folderName(uri: String): String = runCatching {
     val id = android.provider.DocumentsContract.getTreeDocumentId(android.net.Uri.parse(uri))
     id.substringAfter(':').ifBlank { id }
 }.getOrDefault(uri)
-
-/** Removes the file at [uri] when there's nothing in it: the file page made it and nothing was written. */
-private fun discardEmpty(context: Context, uri: Uri) {
-    runCatching {
-        if (context.contentResolver.openInputStream(uri)?.use { it.read() } == -1) DocumentsContract.deleteDocument(context.contentResolver, uri)
-    }
-}
 
 /** What the last automatic backup did, under the group. */
 @Composable
