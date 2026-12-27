@@ -564,7 +564,7 @@ fun CostsScreen(vehicleId: String) {
     val fmt = rememberFmt()
     val scope = rememberCoroutineScope()
     var pickYear by remember { mutableStateOf(false) }
-    var reportYear by remember { mutableStateOf<Int?>(null) }
+    var reportYear by rememberSaveable { mutableStateOf<Int?>(null) }
     val years = remember(data, vehicleId) { data.loggedYears(vehicleId) }
     // The yearly report as a PDF, made on the phone and saved where you choose.
     val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
@@ -577,7 +577,7 @@ fun CostsScreen(vehicleId: String) {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val report = snapshot.yearReport(vehicleId, year) ?: error("no vehicle")
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { YearReportPdf.write(context, report, f, it) } ?: error("no file")
+                    ChosenFile.write(context.contentResolver, uri) { YearReportPdf.write(context, report, f, it) }
                 }.isSuccess.also { ok -> if (!ok) ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             }
             Toast.makeText(context, context.getString(if (ok) R.string.report_saved else R.string.report_failed), Toast.LENGTH_SHORT).show()

@@ -190,7 +190,7 @@ fun BackupScreen() {
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     val text = CsvExport.build(c.logs.data.value, log, settings.currency)
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } ?: error("no file")
+                    ChosenFile.write(context.contentResolver, uri) { it.write(text.toByteArray()) }
                 }.isSuccess.also { ok -> if (!ok) ChosenFile.deleteIfEmpty(context.contentResolver, uri) }
             }
             toast(if (ok) R.string.csv_saved else R.string.backup_save_failed)
