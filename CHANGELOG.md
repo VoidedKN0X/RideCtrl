@@ -15,6 +15,7 @@ Not checked on a phone yet.
 - **The PIN page fits a phone on its side**, with the digits next to the dots. The keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - A long name of a setting isn't cut off after two lines any more with large text.
 - The yearly report is saved also when Android ends RideCtrl behind its file page. That left an empty file. A report or fuel log that fails halfway no longer leaves half a file behind.
+- A question whose words don't fit on the screen, with large text or the phone on its side, scrolls. The end of it was cut off.
 
 ## v0.15.5 (2026-12-25)
 

@@ -474,7 +474,7 @@ fun BackupScreen() {
         CtrlAlertDialog(
             onDismissRequest = { notWhole = null },
             title = { Text(stringResource(R.string.backup_not_whole_title)) },
-            text = { Text(pluralStringResource(R.plurals.backup_not_whole, n, n)) },
+            text = { Text(pluralStringResource(R.plurals.backup_not_whole, n, n), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = { TextButton(onClick = { notWhole = null }) { Text(stringResource(R.string.lock_ok)) } },
         )
     }
@@ -483,7 +483,7 @@ fun BackupScreen() {
         CtrlAlertDialog(
             onDismissRequest = { problem = null },
             title = { Text(stringResource(R.string.restore_failed_title)) },
-            text = { Text(stringResource(reason)) },
+            text = { Text(stringResource(reason), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = { TextButton(onClick = { problem = null }) { Text(stringResource(R.string.lock_ok)) } },
         )
     }
@@ -499,7 +499,7 @@ private fun PasswordDialog(title: String, body: String, confirmTwice: Boolean, o
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(body)
                 PasswordField(stringResource(R.string.password), first) { first = it }
                 if (confirmTwice) {
