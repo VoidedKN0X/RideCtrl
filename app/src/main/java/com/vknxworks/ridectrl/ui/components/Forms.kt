@@ -47,6 +47,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -319,7 +320,7 @@ fun DateTimeInput(label: String, millis: Long, onChange: (Long) -> Unit) {
                 }) { Text(stringResource(R.string.lock_ok)) }
             },
             dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.cancel)) } },
-            text = { TimePicker(state) },
+            text = { TimePicker(state, layoutType = TimePickerLayoutType.Vertical) },
         )
     }
 }
