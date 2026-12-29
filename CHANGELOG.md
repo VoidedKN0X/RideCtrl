@@ -6,7 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.15.6 (2026-12-29)
 
-Not checked on a phone yet.
+Checked before this release was published, with a made-up vehicle, without a crash of RideCtrl. The rows on the phone ran on test builds shrunk like the released one.
+
+On a Samsung Galaxy S9: the update from 0.15.5 with the app lock on, where the PIN and the vehicle were kept, also after a restart; a wrong PIN, the PIN page on its side, Cancel and Back while the lock is saved, and the lock off and on again. A backup, the fuel log and the yearly report while Android ended RideCtrl behind its file page: written whole. When a made-up storage app refused, RideCtrl said so, no file was left, and an earlier file stayed as it was.
+
+On an Android emulator, partly with a test build that isn't shrunk and has a stand-in for the finger: turning on the fingerprint, only after the PIN; a setting that couldn't be saved; the pages in English, German, French and Dutch, light and dark, also with the largest text; settings that can't be read, with "Try again" and "Start over"; long questions in German and French with the largest text and the phone on its side, readable to the end by scrolling; a password typed into a question, still there after turning the phone; and with the phone on its side the calendar up to its last week, and a time typed in the two fields. The keyboard covers "OK" there until you close it.
+
+**Not tried:** a real fingerprint, and a phone that is really full.
 
 ### Fixed
 - **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into RideCtrl.
