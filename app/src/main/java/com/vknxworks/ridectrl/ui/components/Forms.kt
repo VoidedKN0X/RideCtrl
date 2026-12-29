@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.components
 
+import androidx.compose.material3.TimeInput
 import androidx.compose.ui.layout.onSizeChanged
 import android.graphics.Bitmap
 import android.net.Uri
@@ -63,6 +64,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -279,7 +282,7 @@ fun DateInput(label: String, iso: String?, onChange: (String?) -> Unit, optional
                 }) { Text(stringResource(R.string.lock_ok)) }
             },
             dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(state) }
+        ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState())) }
     }
 }
 
@@ -306,9 +309,10 @@ fun DateTimeInput(label: String, millis: Long, onChange: (Long) -> Unit) {
                 }) { Text(stringResource(R.string.lock_next)) }
             },
             dismissButton = { TextButton(onClick = { pickDate = false }) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(state) }
+        ) { DatePicker(state, Modifier.verticalScroll(rememberScrollState())) }
     }
     if (pickTime) {
+        val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
         val state = rememberTimePickerState(initialHour = current.hour, initialMinute = current.minute, is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current))
         CtrlAlertDialog(
             onDismissRequest = { pickTime = false },
@@ -320,7 +324,8 @@ fun DateTimeInput(label: String, millis: Long, onChange: (Long) -> Unit) {
                 }) { Text(stringResource(R.string.lock_ok)) }
             },
             dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.cancel)) } },
-            text = { TimePicker(state, layoutType = TimePickerLayoutType.Vertical) },
+            // A clock doesn't fit a low window (a phone on its side), and a swipe on it turns its hand instead of scrolling.
+            text = { if (low) TimeInput(state) else TimePicker(state, layoutType = TimePickerLayoutType.Vertical) },
         )
     }
 }
