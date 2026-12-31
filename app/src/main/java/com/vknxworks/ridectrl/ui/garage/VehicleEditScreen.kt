@@ -78,7 +78,8 @@ fun VehicleEditScreen(id: String?) {
 
     val yearOk = year.isBlank() || parseInt(year)?.let { it in 1885..2100 } == true
     val odoOk = odo.isBlank() || (parseNumber(odo)?.let { it >= 0 } == true)
-    val canSave = name.isNotBlank() && yearOk && odoOk
+    val ratioOk = engine != EngineType.TWO_STROKE_PREMIX || ratio.isBlank() || parseInt(ratio)?.let { it in 10..200 } == true
+    val canSave = name.isNotBlank() && yearOk && odoOk && ratioOk
 
     FormScreen(
         title = stringResource(if (isNew) R.string.vehicle_add else R.string.vehicle_edit),
@@ -151,6 +152,7 @@ fun VehicleEditScreen(id: String?) {
                 NumberInput(stringResource(R.string.vehicle_ratio), ratio, { ratio = it }, Modifier.weight(1f), suffix = ":1", decimals = false)
                 TextInput(stringResource(R.string.vehicle_oil), oil, { oil = it.take(40) }, Modifier.weight(1f), words = true)
             }
+            if (!ratioOk) FieldNote(stringResource(R.string.number_between, 10, 200))
         }
         FieldHeading(stringResource(R.string.vehicle_papers))
         TextInput(stringResource(R.string.vehicle_plate), plate, { plate = it.take(20).uppercase() })

@@ -221,7 +221,8 @@ fun FuelEditScreen(vehicleId: String, id: String?) {
     val odoKm = parseNumber(odo)?.let { fmt.userToKm(it) }
     val current = remember(data, vehicleId) { data.currentKm(vehicleId) }
     val goesBack = odoKm != null && current != null && old == null && odoKm < current
-    val canSave = l != null && l > 0 && (odo.isBlank() || odoKm != null)
+    val ratioOk = ratio.isBlank() || r != null
+    val canSave = l != null && l > 0 && (odo.isBlank() || odoKm != null) && ratioOk
 
     FormScreen(
         title = stringResource(if (old == null) (if (ev) R.string.action_add_charge else R.string.action_add_fuel) else if (ev) R.string.charge_edit else R.string.fuel_edit),
@@ -297,6 +298,7 @@ fun FuelEditScreen(vehicleId: String, id: String?) {
                 NumberInput(stringResource(R.string.vehicle_ratio), ratio, { ratio = it }, Modifier.weight(1f), suffix = ":1", decimals = false)
                 NumberInput(stringResource(R.string.fuel_oil_cost), oilCost, { oilCost = it }, Modifier.weight(1f), suffix = fmt.currencySymbol)
             }
+            if (!ratioOk) FieldNote(stringResource(R.string.number_between, 10, 200))
             if (l != null && r != null) {
                 CtrlCard(Modifier.fillMaxWidth()) {
                     SectionLabel(stringResource(R.string.premix_oil_to_add))

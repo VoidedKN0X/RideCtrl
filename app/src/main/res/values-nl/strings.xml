@@ -781,4 +781,5 @@
     <string name="setting_not_saved">Niet opgeslagen: de opslag is misschien vol.</string>
     <string name="number_not_whole">Alleen hele getallen</string>
     <string name="number_not_a_number">Geen getal</string>
+    <string name="number_between">Een heel getal van %1$d tot en met %2$d</string>
 </resources>

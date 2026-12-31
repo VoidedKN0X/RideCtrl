@@ -224,10 +224,11 @@ fun JettingEditScreen(vehicleId: String, id: String?) {
 
     val odoKm = parseNumber(odo)?.let { fmt.userToKm(it) }
     val hum = parseInt(humidity)
+    val humidityOk = humidity.isBlank() || (hum != null && hum in 0..100)
     val canSave = (main.isNotBlank() || idle.isNotBlank() || clip.isNotBlank()) &&
         (odo.isBlank() || odoKm != null) &&
         (ambient.isBlank() || parseNumber(ambient) != null) &&
-        (humidity.isBlank() || (hum != null && hum in 0..100))
+        humidityOk
 
     FormScreen(
         title = stringResource(if (old == null) R.string.jetting_add else R.string.jetting_edit),
@@ -266,6 +267,7 @@ fun JettingEditScreen(vehicleId: String, id: String?) {
             NumberInput(stringResource(R.string.temp_ambient), ambient, { ambient = it }, Modifier.weight(1f), suffix = fmt.tempUnit)
             NumberInput(stringResource(R.string.jetting_humidity), humidity, { humidity = it }, Modifier.weight(1f), suffix = "%", decimals = false)
         }
+        if (!humidityOk) FieldNote(stringResource(R.string.number_between, 0, 100))
         TextInput(stringResource(R.string.jetting_weather_text), weather, { weather = it.take(80) }, sentences = true, placeholder = stringResource(R.string.jetting_weather_hint))
         FieldHeading(stringResource(R.string.jetting_plug))
         ChoiceInput(

@@ -47,6 +47,9 @@ import com.vknxworks.ridectrl.data.fuelFor
 import com.vknxworks.ridectrl.data.oilFor
 import com.vknxworks.ridectrl.data.parseInt
 import com.vknxworks.ridectrl.data.parseNumber
+import com.vknxworks.ridectrl.ui.components.NumberProblem
+import com.vknxworks.ridectrl.ui.components.numberProblem
+import com.vknxworks.ridectrl.ui.components.readsNumber
 import com.vknxworks.ridectrl.ui.components.ChoiceInput
 import com.vknxworks.ridectrl.ui.components.CtrlHeroCard
 import com.vknxworks.ridectrl.ui.components.CtrlSecondaryButton
@@ -82,14 +85,15 @@ fun PremixScreen(vehicleId: String?) {
     var oilBrand by rememberSaveable { mutableStateOf(vehicle?.oilBrand ?: "") }
 
     val r = parseInt(ratio)?.takeIf { it in 10..200 }
-    val a = parseNumber(amount)
+    val a = parseNumber(amount)?.takeIf { numberProblem(amount, true, ::readsNumber) == NumberProblem.NONE && it >= 0 }
     val result: String = when {
         a == null || r == null -> "–"
         !reverse -> fmt.num(oilFor(fmt.userToLitres(a), r.toDouble()), 0)
         else -> fmt.num(fmt.litresToUser(fuelFor(a, r.toDouble())), 2)
     }
     val savedRatio = vehicle?.premixRatio
-    val changed = vehicle != null && (r != savedRatio || oilBrand.trim() != vehicle.oilBrand)
+    // Without a ratio that can be read there is nothing to save: the vehicle would lose the one it has.
+    val changed = vehicle != null && r != null && (r != savedRatio || oilBrand.trim() != vehicle.oilBrand)
 
     Column(Modifier.fillMaxSize().imePadding()) {
         ScreenTopBar(stringResource(R.string.premix_title))
@@ -126,7 +130,10 @@ fun PremixScreen(vehicleId: String?) {
                     }
                 }
             }
-            BigField(stringResource(R.string.premix_custom_ratio), ratio, { if (it.length <= 3 && it.all(Char::isDigit)) ratio = it }, ":1", decimals = false)
+            BigField(
+                stringResource(R.string.premix_custom_ratio), ratio, { ratio = it.take(8) }, ":1", decimals = false,
+                wrong = if (ratio.isNotBlank() && r == null) stringResource(R.string.number_between, 10, 200) else null,
+            )
 
             // Input
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,8 +150,9 @@ fun PremixScreen(vehicleId: String?) {
             BigField(
                 stringResource(if (reverse) R.string.premix_oil_label else R.string.premix_fuel_label, fmt.volumeUnit),
                 amount,
-                { if (it.length <= 8 && it.all { ch -> ch.isDigit() || ch == ',' || ch == '.' }) amount = it },
+                { amount = it.take(8) },
                 if (reverse) "ml" else fmt.volumeUnit,
+                wrong = if (amount.isNotBlank() && a == null) stringResource(R.string.number_not_a_number) else null,
             )
 
             // Result
@@ -179,11 +187,13 @@ fun PremixScreen(vehicleId: String?) {
 
 /** A large, glove-friendly number field. */
 @Composable
-private fun BigField(label: String, value: String, onChange: (String) -> Unit, suffix: String, decimals: Boolean = true) {
+private fun BigField(label: String, value: String, onChange: (String) -> Unit, suffix: String, decimals: Boolean = true, wrong: String? = null) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
+        isError = wrong != null,
+        supportingText = wrong?.let { { Text(it) } },
         singleLine = true,
         textStyle = CtrlType.Readout.copy(textAlign = TextAlign.End, fontWeight = FontWeight.SemiBold),
         suffix = { Text(suffix, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Muted) },
