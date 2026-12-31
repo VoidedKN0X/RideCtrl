@@ -42,6 +42,9 @@ class AppContainer(val context: Context) {
 
     private var reminderCheck: Job? = null
 
+    /** The app lock's PIN and fingerprint key (the shared Ctrl series lock). */
+    val vault = LockVault(context, "ridectrl")
+
     init {
         // Reminders follow every change to the logs.
         logs.onChanged = {
@@ -66,9 +69,6 @@ class AppContainer(val context: Context) {
             withContext(Dispatchers.IO) { runCatching { photos.sealAll() } }
         }
     }
-
-    /** The app lock's PIN and fingerprint key (the shared Ctrl series lock). */
-    val vault = LockVault(context, "ridectrl")
 
     /** Turns the app lock on with [pin]. */
     suspend fun enableLock(pin: String) {
