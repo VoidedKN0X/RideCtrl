@@ -4,6 +4,14 @@ What changed in each RideCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.15.7 (2026-12-31)
+
+Not checked on a phone yet.
+
+### Fixed
+- With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
+- With large text, a setting's choice stands under its name, and more of names, vehicles, refuels and the tyre buttons is shown before it's cut off. A question's buttons that don't fit beside each other go below each other.
+
 ## v0.15.6 (2026-12-29)
 
 Checked before this release was published, with a made-up vehicle, without a crash of RideCtrl. The rows on the phone ran on test builds shrunk like the released one.
