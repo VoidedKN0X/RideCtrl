@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.garage
 
+import com.vknxworks.ridectrl.ui.components.linesAt
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -197,7 +198,7 @@ fun VehicleScreen(id: String) {
                 upcoming.forEach { d ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(d.item.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(d.item.name, style = MaterialTheme.typography.bodyLarge, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
                             Text(
                                 listOfNotNull(
                                     d.kmLeft?.let { if (it <= 0) stringResource(R.string.due_km_over, fmt.distance(-it)) else stringResource(R.string.due_km_left, fmt.distance(it)) },

@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.fuel
 
+import com.vknxworks.ridectrl.ui.components.linesAt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -135,7 +136,7 @@ fun EconomyScreen() {
                 ) {
                     Row {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(r.vehicle.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(r.vehicle.name, style = MaterialTheme.typography.titleMedium, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
                             Text(
                                 pluralStringResource(R.plurals.economy_intervals, r.segments.size, r.segments.size) + " · " +
                                     fmt.distance(r.segments.sumOf { it.km }),

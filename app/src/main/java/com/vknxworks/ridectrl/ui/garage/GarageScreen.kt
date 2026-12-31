@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.garage
 
+import com.vknxworks.ridectrl.ui.components.linesAt
 import com.vknxworks.ridectrl.ui.theme.PulseRingHero
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -150,7 +151,7 @@ fun GarageScreen() {
                             }
                             Spacer(Modifier.width(14.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(v.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(v.name, style = MaterialTheme.typography.titleMedium, maxLines = linesAt(1), overflow = TextOverflow.Ellipsis)
                                 Text(fmt.distance(km), style = CtrlType.Data, color = CtrlColors.Muted)
                             }
                             if (worst == DueState.SOON || worst == DueState.OVERDUE) DueTag(worst)

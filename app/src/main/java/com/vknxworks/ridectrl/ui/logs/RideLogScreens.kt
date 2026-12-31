@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.logs
 
+import com.vknxworks.ridectrl.ui.components.linesAt
 import com.vknxworks.ridectrl.ui.components.KeptSet
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -385,11 +386,11 @@ private fun TyreCard(vehicleId: String, s: TyreStatus) {
             CtrlSecondaryButton(
                 onClick = { nav.navigate(TyreEditRoute(vehicleId, position = s.position.name, event = TyreEvent.CHECK.name)) },
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.tyre_add_check), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            ) { Text(stringResource(R.string.tyre_add_check), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis) }
             CtrlSecondaryButton(
                 onClick = { nav.navigate(TyreEditRoute(vehicleId, position = s.position.name, event = TyreEvent.FITTED.name)) },
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.tyre_add_fitted), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            ) { Text(stringResource(R.string.tyre_add_fitted), maxLines = linesAt(1), overflow = TextOverflow.Ellipsis) }
         }
     }
 }
