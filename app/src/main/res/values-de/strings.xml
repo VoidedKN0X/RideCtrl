@@ -795,4 +795,6 @@
     <string name="settings_unreadable_back">Zurück</string>
     <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
     <string name="setting_not_saved">Nicht gespeichert: Der Speicher ist vielleicht voll.</string>
+    <string name="number_not_whole">Nur ganze Zahlen</string>
+    <string name="number_not_a_number">Keine Zahl</string>
 </resources>

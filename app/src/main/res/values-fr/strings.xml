@@ -795,4 +795,6 @@
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
     <string name="setting_not_saved">Non enregistré : la mémoire est peut-être pleine.</string>
+    <string name="number_not_whole">Nombres entiers uniquement</string>
+    <string name="number_not_a_number">Pas un nombre</string>
 </resources>

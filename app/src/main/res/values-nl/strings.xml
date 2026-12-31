@@ -779,4 +779,6 @@
     <string name="settings_unreadable_back">Terug</string>
     <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
     <string name="setting_not_saved">Niet opgeslagen: de opslag is misschien vol.</string>
+    <string name="number_not_whole">Alleen hele getallen</string>
+    <string name="number_not_a_number">Geen getal</string>
 </resources>

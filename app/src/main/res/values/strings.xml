@@ -849,4 +849,6 @@
     <string name="settings_unreadable_back">Back</string>
     <string name="settings_unreadable_failed">That didn\'t work.</string>
     <string name="setting_not_saved">Not saved: your phone\'s storage may be full.</string>
+    <string name="number_not_whole">Whole numbers only</string>
+    <string name="number_not_a_number">Not a number</string>
 </resources>

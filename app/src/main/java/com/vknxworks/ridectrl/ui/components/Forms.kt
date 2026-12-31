@@ -82,6 +82,7 @@ import com.vknxworks.ridectrl.data.Fmt
 import com.vknxworks.ridectrl.data.Part
 import com.vknxworks.ridectrl.data.PartUse
 import com.vknxworks.ridectrl.data.parseDate
+import com.vknxworks.ridectrl.data.parseNumber
 import com.vknxworks.ridectrl.ui.lock.AppLock
 import com.vknxworks.ridectrl.ui.theme.CtrlColors
 import com.vknxworks.ridectrl.ui.theme.CtrlShapes
@@ -120,6 +121,7 @@ fun FormScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    val numbers = remember { NumberCheck() }
     Column(Modifier.fillMaxSize().imePadding()) {
         ScreenTopBar(title) {
             if (onDelete != null) {
@@ -134,12 +136,13 @@ fun FormScreen(
                 .padding(horizontal = Gutter)
                 .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+        ) {
+            NumberChecked(numbers) { content() }
+        }
         CtrlButton(
             stringResource(R.string.save),
             onClick = onSave,
-            enabled = canSave,
+            enabled = canSave && numbers.ok,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp),
         )
     }
@@ -205,30 +208,8 @@ fun TextInput(
     )
 }
 
-/** A number field: accepts digits with a comma or a period, nothing else. */
-@Composable
-fun NumberInput(
-    label: String,
-    value: String,
-    onChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    suffix: String? = null,
-    decimals: Boolean = true,
-    placeholder: String? = null,
-) {
-    TextInput(
-        label,
-        value,
-        onChange = { t ->
-            val ok = if (decimals) t.all { it.isDigit() || it == ',' || it == '.' || it == '-' } else t.all { it.isDigit() }
-            if (ok && t.length <= 14) onChange(t)
-        },
-        modifier = modifier,
-        suffix = suffix,
-        placeholder = placeholder,
-        keyboard = if (decimals) KeyboardType.Decimal else KeyboardType.Number,
-    )
-}
+/** What [NumberInput] can take: the same reading as when the form is saved. */
+internal fun readsNumber(text: String): Boolean = parseNumber(text) != null
 
 /** A tappable field row in the field style (date pickers, choices). */
 @Composable
