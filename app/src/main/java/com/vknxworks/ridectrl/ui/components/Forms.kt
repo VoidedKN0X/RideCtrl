@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
@@ -122,8 +123,18 @@ fun FormScreen(
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
     val numbers = remember { NumberCheck() }
+    // On its side with the keyboard open the title and Save took all the room: the title goes, and Save scrolls after the fields.
+    val low = keyboardOnItsSide()
+    val save = @Composable {
+        CtrlButton(
+            stringResource(R.string.save),
+            onClick = onSave,
+            enabled = canSave && numbers.ok,
+            modifier = Modifier.fillMaxWidth().then(if (low) Modifier else Modifier.navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp)),
+        )
+    }
     Column(Modifier.fillMaxSize().imePadding()) {
-        ScreenTopBar(title) {
+        if (low) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(title) {
             if (onDelete != null) {
                 CtrlSquareButton(Icons.Outlined.Delete, stringResource(R.string.delete), onClick = { confirmDelete = true }, tint = CtrlColors.Error)
             }
@@ -138,13 +149,9 @@ fun FormScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             NumberChecked(numbers) { content() }
+            if (low) save()
         }
-        CtrlButton(
-            stringResource(R.string.save),
-            onClick = onSave,
-            enabled = canSave && numbers.ok,
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp),
-        )
+        if (!low) save()
     }
     if (confirmDelete && onDelete != null) {
         ConfirmDialog(deleteTitle, deleteBody, stringResource(R.string.delete), onDismiss = { confirmDelete = false }) {

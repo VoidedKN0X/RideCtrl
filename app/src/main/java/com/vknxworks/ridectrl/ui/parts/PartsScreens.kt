@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -66,6 +67,7 @@ import com.vknxworks.ridectrl.ui.components.PartUsesInput
 import com.vknxworks.ridectrl.ui.components.PhotoStrip
 import com.vknxworks.ridectrl.ui.components.PhotoThumb
 import com.vknxworks.ridectrl.ui.components.ScreenTopBar
+import com.vknxworks.ridectrl.ui.components.keyboardOnItsSide
 import com.vknxworks.ridectrl.ui.components.SectionLabel
 import com.vknxworks.ridectrl.ui.components.StatusTag
 import com.vknxworks.ridectrl.ui.components.SwitchInput
@@ -328,8 +330,23 @@ fun SpecsScreen(vehicleId: String) {
     val sources = rememberSaveable(saver = KeptTexts) { mutableStateMapOf<String, String>().apply { vehicle.specs.forEach { put(it.key, it.source) } } }
     var dirty by rememberSaveable { mutableStateOf(false) }
 
+    // As in FormScreen: on its side with the keyboard open the field gets the room.
+    val low = keyboardOnItsSide()
+    val save = @Composable {
+        CtrlButton(
+            stringResource(R.string.save),
+            onClick = {
+                val specs = SPEC_KEYS.map { (k, _) -> SpecField(k, (values[k] ?: "").trim(), (sources[k] ?: "").trim()) }
+                    .filter { it.value.isNotBlank() || it.source.isNotBlank() }
+                c.logs.update { d -> d.copy(vehicles = d.vehicles.map { if (it.id == vehicleId) it.copy(specs = specs) else it }) }
+                nav.back()
+            },
+            enabled = dirty,
+            modifier = Modifier.fillMaxWidth().then(if (low) Modifier else Modifier.navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp)),
+        )
+    }
     Column(Modifier.fillMaxSize().imePadding()) {
-        ScreenTopBar(stringResource(R.string.specs_title))
+        if (low) Spacer(Modifier.statusBarsPadding()) else ScreenTopBar(stringResource(R.string.specs_title))
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Gutter).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -340,17 +357,8 @@ fun SpecsScreen(vehicleId: String) {
                 TextInput(stringResource(R.string.spec_value), values[key] ?: "", { values[key] = it.take(400); dirty = true }, singleLine = key != "torques" && key != "other", minLines = if (key == "torques" || key == "other") 3 else 1)
                 TextInput(stringResource(R.string.spec_source), sources[key] ?: "", { sources[key] = it.take(200); dirty = true }, placeholder = stringResource(R.string.spec_source_hint))
             }
+            if (low) save()
         }
-        CtrlButton(
-            stringResource(R.string.save),
-            onClick = {
-                val specs = SPEC_KEYS.map { (k, _) -> SpecField(k, (values[k] ?: "").trim(), (sources[k] ?: "").trim()) }
-                    .filter { it.value.isNotBlank() || it.source.isNotBlank() }
-                c.logs.update { d -> d.copy(vehicles = d.vehicles.map { if (it.id == vehicleId) it.copy(specs = specs) else it }) }
-                nav.back()
-            },
-            enabled = dirty,
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Gutter, vertical = 12.dp),
-        )
+        if (!low) save()
     }
 }
