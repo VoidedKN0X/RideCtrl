@@ -10,7 +10,7 @@ Checked before this release was published, with made-up vehicles and test builds
 
 **On a Samsung Galaxy S9:** the update from 0.15.6 with the app lock on, where the PIN and the vehicle were kept, also after a restart; a wrong PIN, the PIN page on its side, Cancel and Back while the lock is saved, and the lock off and on again. In English and German, 1.5 in stock and 1.2.3 as a price were marked and not saved, 12,75 was saved as typed, and changing only a name left every number as it was. The premix calculator without a ratio had no Save, and the vehicle kept the one it had. A word typed in the lowest field of a page could be read with the phone upright and on its side. A panel with many choices took taps and closed in five of five tries with the phone on its side.
 
-**On an Android emulator:** 0.15.6 deleted a vehicle's premix ratio there, and its panel "Warn this far ahead" took no tap at one size of the text; this version did neither. Adding a checklist item and typing a backup password with the phone on its side. The pages and their questions in German and French with the largest text, upright and on its side, in a test build that isn't shrunk; some long words still break in the middle there.
+**On an Android emulator:** 0.15.6 deleted a vehicle's premix ratio there, and its panel "Warn this far ahead" took no tap at one size of the text; this version did neither. Adding a checklist item and typing a backup password with the phone on its side. In a test build that isn't shrunk, with two vehicles and their entries: on every page for adding and editing, each field was changed and saved and was there again after a new start; and the pages and their questions in German and French with the largest text, upright and on its side. Some long words still break in the middle there.
 
 **Not tried:** a screen reader, a real fingerprint, and a phone that is really full.
 
@@ -20,7 +20,7 @@ Checked before this release was published, with made-up vehicles and test builds
 - With the phone on its side and the keyboard open, you see the field you type in when you add or edit something. The title and Save took all the room; now the title goes away meanwhile, and Save comes after the last field.
 - With the phone on its side and the keyboard open, a question with a field to type in shows the field, and its buttons can be scrolled to.
 - A panel from the bottom that is almost as tall as the screen could stick, with the phone on its side and large text: no tap and no Back closed it. It keeps a fixed distance from the top now.
-- With large text, a setting's choice stands under its name, and more of names, vehicles, refuels, the tyre buttons and the two photo buttons is shown before it's cut off. The tag of a service item, a document or a part ("Overdue", "3 left") stands below its words, which were squeezed into a narrow strip beside it. A question's buttons that don't fit beside each other go below each other.
+- With large text, a setting's choice stands under its name, and more of names, vehicles, refuels, the tyre buttons, the two photo buttons and the notes on the costs is shown before it's cut off. The heading of the spending chart has the whole width; it was a strip of two or three letters. The tag of a service item, a document or a part ("Overdue", "3 left") stands below its words, which were squeezed into a narrow strip beside it. A question's buttons that don't fit beside each other go below each other.
 
 ## v0.15.6 (2026-12-29)
 
