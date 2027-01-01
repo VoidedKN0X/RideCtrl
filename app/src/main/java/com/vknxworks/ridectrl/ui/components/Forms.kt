@@ -597,7 +597,7 @@ private fun TileLabel(label: String) {
     Text(
         text,
         style = if (scale < 1f) style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale) else style,
-        color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        color = CtrlColors.Muted, maxLines = linesAt(2), overflow = TextOverflow.Ellipsis,
         modifier = Modifier.fillMaxWidth().onSizeChanged { width = it.width },
     )
 }
