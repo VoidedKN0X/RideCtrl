@@ -6,7 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.15.7 (2027-01-01)
 
-Not checked on a phone yet.
+Checked before this release was published, with made-up vehicles and test builds shrunk like the released one, without a crash of RideCtrl.
+
+**On a Samsung Galaxy S9:** the update from 0.15.6 with the app lock on, where the PIN and the vehicle were kept, also after a restart; a wrong PIN, the PIN page on its side, Cancel and Back while the lock is saved, and the lock off and on again. In English and German, 1.5 in stock and 1.2.3 as a price were marked and not saved, 12,75 was saved as typed, and changing only a name left every number as it was. The premix calculator without a ratio had no Save, and the vehicle kept the one it had. A word typed in the lowest field of a page could be read with the phone upright and on its side. A panel with many choices took taps and closed in five of five tries with the phone on its side.
+
+**On an Android emulator:** 0.15.6 deleted a vehicle's premix ratio there, and its panel "Warn this far ahead" took no tap at one size of the text; this version did neither. Adding a checklist item and typing a backup password with the phone on its side. The pages and their questions in German and French with the largest text, upright and on its side, in a test build that isn't shrunk; some long words still break in the middle there.
+
+**Not tried:** a screen reader, a real fingerprint, and a phone that is really full.
 
 ### Fixed
 - **A number is kept as you type it.** A field for a whole number left out every sign that isn't a digit, so 1.5 became 15; and a price that can't be read, such as 1.2.3, was saved as nothing. Now the field is marked, says why, and Save waits until it's right. A premix ratio outside 10 to 200 is no longer dropped without a word either.
