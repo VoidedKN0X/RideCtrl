@@ -218,6 +218,8 @@ fun GroupRow(
     value: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    /** A tag that only says something, no button: with large text it stands below the words, where it takes none of their room. */
+    tag: (@Composable () -> Unit)? = null,
 ) {
     val divider = rowNeedsDivider()
     Row(
@@ -248,6 +250,11 @@ fun GroupRow(
             }
             // With large text the value stands under the name: beside it, both would lose their ends.
             if (value != null && largeText()) Text(value, style = CtrlType.Data, color = CtrlColors.Muted)
+            if (tag != null && largeText()) Box(Modifier.padding(top = 6.dp)) { tag() }
+        }
+        if (tag != null && !largeText()) {
+            Spacer(Modifier.width(12.dp))
+            tag()
         }
         if (value != null && !largeText()) {
             Spacer(Modifier.width(12.dp))

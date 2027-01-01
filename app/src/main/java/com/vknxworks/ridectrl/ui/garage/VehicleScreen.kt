@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.garage
 
+import com.vknxworks.ridectrl.ui.components.largeText
 import com.vknxworks.ridectrl.ui.components.linesAt
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
@@ -207,8 +208,9 @@ fun VehicleScreen(id: String) {
                                 style = CtrlType.Data,
                                 color = CtrlColors.Muted,
                             )
+                            if (largeText()) Box(Modifier.padding(top = 6.dp)) { DueTag(d.state) }
                         }
-                        DueTag(d.state)
+                        if (!largeText()) DueTag(d.state)
                     }
                 }
             }

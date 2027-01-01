@@ -438,7 +438,7 @@ fun DocsScreen(vehicleId: String) {
                             ).joinToString(" · "),
                             value = null,
                             onClick = { nav.navigate(DocEditRoute(vehicleId, d.id)) },
-                            trailing = { if (d.state() != DueState.UNKNOWN) DueTag(d.state()) },
+                            tag = { if (d.state() != DueState.UNKNOWN) DueTag(d.state()) },
                         )
                     }
                 }

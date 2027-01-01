@@ -139,7 +139,7 @@ fun MaintenanceScreen(vehicleId: String) {
                             subtitle = listOf(interval, status).filter { it.isNotBlank() }.joinToString("\n"),
                             value = null,
                             onClick = { nav.navigate(ServiceItemEditRoute(vehicleId, d.item.id)) },
-                            trailing = { DueTag(d.state) },
+                            tag = { DueTag(d.state) },
                         )
                     }
                 }

@@ -561,8 +561,8 @@ fun DueTag(state: DueState) {
 
 /** A row in a log list: title and details on the left, a value on the right. */
 @Composable
-fun EntryRow(title: String, subtitle: String?, value: String?, onClick: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
-    GroupRow(title, subtitle, value = value, onClick = onClick, trailing = trailing, showChevron = trailing == null && value == null)
+fun EntryRow(title: String, subtitle: String?, value: String?, onClick: () -> Unit, tag: (@Composable () -> Unit)? = null) {
+    GroupRow(title, subtitle, value = value, onClick = onClick, tag = tag, showChevron = tag == null && value == null)
 }
 
 /** A small stat: mono label above a value. */
@@ -572,7 +572,7 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: S
         TileLabel(label)
         Spacer(Modifier.size(6.dp))
         Text(value, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleLarge.fontSize, stepSize = 1.sp))
-        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = linesAt(2), overflow = TextOverflow.Ellipsis)
     }
 }
 

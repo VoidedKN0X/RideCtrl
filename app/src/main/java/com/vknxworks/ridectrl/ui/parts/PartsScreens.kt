@@ -117,7 +117,7 @@ fun PartsScreen() {
                             ).joinToString("\n"),
                             value = null,
                             onClick = { nav.navigate(PartEditRoute(p.id)) },
-                            trailing = {
+                            tag = {
                                 StatusTag(
                                     stringResource(R.string.part_stock_tag, p.quantity),
                                     active = !p.isLow(),
