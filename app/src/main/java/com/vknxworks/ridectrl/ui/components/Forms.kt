@@ -1,5 +1,6 @@
 package com.vknxworks.ridectrl.ui.components
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.TimeInput
 import androidx.compose.ui.layout.onSizeChanged
 import android.graphics.Bitmap
@@ -529,7 +530,8 @@ fun PhotoStrip(label: String, photos: List<String>, onChange: (List<String>) -> 
 private fun PhotoButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Column(
         Modifier
-            .size(84.dp)
+            .height(84.dp)
+            .widthIn(min = 84.dp)
             .clip(CtrlShapes.Control)
             .background(CtrlColors.Surface)
             .border(1.dp, CtrlColors.ControlOutline, CtrlShapes.Control)
