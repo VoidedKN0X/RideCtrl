@@ -59,6 +59,7 @@ import com.vknxworks.ridectrl.ui.components.MessageView
 import com.vknxworks.ridectrl.ui.components.NumberInput
 import com.vknxworks.ridectrl.ui.components.ScreenTopBar
 import com.vknxworks.ridectrl.ui.components.SectionLabel
+import com.vknxworks.ridectrl.ui.components.largeText
 import com.vknxworks.ridectrl.ui.components.StatRow
 import com.vknxworks.ridectrl.ui.components.StatTile
 import com.vknxworks.ridectrl.ui.components.SwitchInput
@@ -148,8 +149,13 @@ fun FuelScreen(vehicleId: String) {
             if (spend.isNotEmpty()) {
                 item {
                     CtrlCard(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp), onClick = { yearly = !yearly }) {
-                        Row {
-                            SectionLabel(stringResource(if (yearly) R.string.fuel_spend_yearly else R.string.fuel_spend_monthly), Modifier.weight(1f))
+                        val heading = stringResource(if (yearly) R.string.fuel_spend_yearly else R.string.fuel_spend_monthly)
+                        // With large text the hint stands below: beside it, the heading had room for a few letters a line.
+                        if (largeText()) {
+                            SectionLabel(heading)
+                            Text(stringResource(R.string.tap_to_switch), style = CtrlType.Status, color = CtrlColors.Muted)
+                        } else Row {
+                            SectionLabel(heading, Modifier.weight(1f))
                             Text(stringResource(R.string.tap_to_switch), style = CtrlType.Status, color = CtrlColors.Muted)
                         }
                         Spacer(Modifier.size(10.dp))
